@@ -11,47 +11,20 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/observations")
-class ObservationsController {
+class ObservationController {
 
-  @GetMapping("")
-  List<Observation> get() {
-    return List.of(
-        new DraftObservation(UUID.fromString("550e8400-e29b-41d4-a716-446655440001")),
-        new PendingTriageObservation(
-            UUID.fromString("550e8400-e29b-41d4-a716-446655440002"),
-            Instant.parse("2024-01-15T09:00:00Z"),
-            Instant.parse("2024-01-15T08:30:00Z"),
-            "John Smith",
-            "ABC Construction Ltd",
-            "Loose scaffolding observed on north side of building",
-            "Building A",
-            "Third floor, near stairwell",
-            new NegativeObservationType(new RiskAssessment(Likelihood.LIKELY, Severity.MAJOR)),
-            "Area cordoned off, workers notified",
-            false,
-            Set.of(UUID.fromString("660e8400-e29b-41d4-a716-446655440001")),
-            Instant.parse("2024-01-15T09:15:00Z")
-        ),
-        new ClosedObservation(
-            UUID.fromString("550e8400-e29b-41d4-a716-446655440003"),
-            Instant.parse("2024-01-10T10:00:00Z"),
-            Instant.parse("2024-01-10T09:00:00Z"),
-            "Jane Doe",
-            "XYZ Electrical",
-            "Exposed wiring near water source",
-            "Building B",
-            "Basement, utility room",
-            new NegativeObservationType(new RiskAssessment(Likelihood.POSSIBLE, Severity.CRITICAL)),
-            "Power shut off, area secured",
-            true,
-            Set.of(),
-            Instant.parse("2024-01-10T10:30:00Z"),
-            UUID.fromString("770e8400-e29b-41d4-a716-446655440001")
-        )
-    );
+  private final ObservationService service;
+
+  ObservationController(ObservationService service) {
+    this.service = service;
   }
 
-  @PostMapping("/creation")
+  @GetMapping("")
+  List<Observation> getAll() {
+    return service.getAll();
+  }
+
+  @PostMapping("/draft-creation")
   DraftObservation createDraft() {
     return new DraftObservation(UUID.randomUUID());
   }
