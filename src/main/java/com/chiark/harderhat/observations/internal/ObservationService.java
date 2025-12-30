@@ -1,9 +1,11 @@
 package com.chiark.harderhat.observations.internal;
 
+import com.chiark.harderhat.observations.DraftObservation;
 import com.chiark.harderhat.observations.Observation;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 class ObservationService {
@@ -20,5 +22,12 @@ class ObservationService {
         return repository.findAll().stream()
             .map(mapper::toDomain)
             .toList();
+    }
+
+    DraftObservation createDraft() {
+        var draft = new DraftObservation(UUID.randomUUID());
+        var entity = mapper.toEntity(draft);
+        var saved = repository.save(entity);
+        return (DraftObservation) mapper.toDomain(saved);
     }
 }

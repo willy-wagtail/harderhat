@@ -26,7 +26,7 @@ class ObservationController {
 
   @PostMapping("/draft-creation")
   DraftObservation createDraft() {
-    return new DraftObservation(UUID.randomUUID());
+    return service.createDraft();
   }
 
   @GetMapping("/{observationId}")
