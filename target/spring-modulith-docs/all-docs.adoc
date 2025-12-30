@@ -1,3 +1,0 @@
-== HarderhatApplication
-plantuml::components.puml[,,format=svg]
-

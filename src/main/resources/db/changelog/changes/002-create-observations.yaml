@@ -1,0 +1,93 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2
+      author: system
+      changes:
+        - createTable:
+            tableName: observations
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp
+                  constraints:
+                    nullable: false
+              - column:
+                  name: observed_at
+                  type: timestamp
+              - column:
+                  name: observer_name
+                  type: varchar(255)
+              - column:
+                  name: reporting_subcontractor
+                  type: varchar(255)
+              - column:
+                  name: observation
+                  type: text
+              - column:
+                  name: primary_location
+                  type: varchar(255)
+              - column:
+                  name: location_description
+                  type: varchar(255)
+              - column:
+                  name: observation_type
+                  type: varchar(10)
+              - column:
+                  name: risk_likelihood
+                  type: varchar(20)
+              - column:
+                  name: risk_severity
+                  type: varchar(20)
+              - column:
+                  name: actions_taken
+                  type: text
+              - column:
+                  name: resolved
+                  type: boolean
+              - column:
+                  name: submitted_at
+                  type: timestamp
+              - column:
+                  name: action_id
+                  type: uuid
+              - column:
+                  name: cancelled_at
+                  type: timestamp
+
+        - createTable:
+            tableName: observation_evidence
+            columns:
+              - column:
+                  name: observation_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: evidence_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+
+        - addPrimaryKey:
+            tableName: observation_evidence
+            columnNames: observation_id, evidence_id
+            constraintName: pk_observation_evidence
+
+        - addForeignKeyConstraint:
+            baseTableName: observation_evidence
+            baseColumnNames: observation_id
+            referencedTableName: observations
+            referencedColumnNames: id
+            constraintName: fk_observation_evidence_observation
+            onDelete: CASCADE
