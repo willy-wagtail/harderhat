@@ -8,25 +8,72 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/observations")
+@RequestMapping("/observations")
 class ObservationsController {
 
-  @GetMapping(path = "", version = "1.0")
+  @GetMapping("")
   List<Observation> get() {
-    return List.of();
+    return List.of(
+        new DraftObservation(UUID.fromString("550e8400-e29b-41d4-a716-446655440001")),
+        new PendingTriageObservation(
+            UUID.fromString("550e8400-e29b-41d4-a716-446655440002"),
+            Instant.parse("2024-01-15T09:00:00Z"),
+            Instant.parse("2024-01-15T08:30:00Z"),
+            "John Smith",
+            "ABC Construction Ltd",
+            "Loose scaffolding observed on north side of building",
+            "Building A",
+            "Third floor, near stairwell",
+            new NegativeObservationType(new RiskAssessment(Likelihood.LIKELY, Severity.MAJOR)),
+            "Area cordoned off, workers notified",
+            false,
+            List.of(UUID.fromString("660e8400-e29b-41d4-a716-446655440001")),
+            Instant.parse("2024-01-15T09:15:00Z")
+        ),
+        new ClosedObservation(
+            UUID.fromString("550e8400-e29b-41d4-a716-446655440003"),
+            Instant.parse("2024-01-10T10:00:00Z"),
+            Instant.parse("2024-01-10T09:00:00Z"),
+            "Jane Doe",
+            "XYZ Electrical",
+            "Exposed wiring near water source",
+            "Building B",
+            "Basement, utility room",
+            new NegativeObservationType(new RiskAssessment(Likelihood.POSSIBLE, Severity.CRITICAL)),
+            "Power shut off, area secured",
+            true,
+            List.of(),
+            Instant.parse("2024-01-10T10:30:00Z"),
+            UUID.fromString("770e8400-e29b-41d4-a716-446655440001")
+        )
+    );
   }
 
-  @PostMapping(path = "/creation", version = "1.0")
+  @PostMapping("/creation")
   DraftObservation createDraft() {
     return new DraftObservation(UUID.randomUUID());
   }
 
-  @GetMapping(path = "/{observationId}", version = "1.0")
+  @GetMapping("/{observationId}")
   Observation get(@PathVariable UUID observationId) {
-    return null;
+    return new PendingTriageObservation(
+        observationId,
+        Instant.parse("2024-01-15T09:00:00Z"),
+        Instant.parse("2024-01-15T08:30:00Z"),
+        "John Smith",
+        "ABC Construction Ltd",
+        "Loose scaffolding observed on north side of building",
+        "Building A",
+        "Third floor, near stairwell",
+        new PositiveObservationType(),
+        "Area cordoned off, workers notified",
+        false,
+        List.of(UUID.fromString("660e8400-e29b-41d4-a716-446655440001")),
+        Instant.parse("2024-01-15T09:15:00Z")
+    );
   }
 
-  @PostMapping(path = "/{observationId}/submission", version = "1.0")
+  @PostMapping("/{observationId}/draft-submission")
   PendingTriageObservation submitDraft(@PathVariable UUID observationId, @RequestBody SubmissionRequest request) {
     return new PendingTriageObservation(
         UUID.randomUUID(),
@@ -48,13 +95,64 @@ class ObservationsController {
     );
   }
 
-  @PostMapping(path = "/{observationId}/action-creation", version = "1.0")
-  UUID createAction(@PathVariable UUID observationId, @RequestBody Action action) {
-    return UUID.randomUUID();
+  @PostMapping("/{observationId}/action-creation")
+  ActionCreatedObservation createAction(@PathVariable UUID observationId, @RequestBody Action action) {
+    return new ActionCreatedObservation(
+        observationId,
+        Instant.parse("2024-01-15T09:00:00Z"),
+        Instant.parse("2024-01-15T08:30:00Z"),
+        "John Smith",
+        "ABC Construction Ltd",
+        "Loose scaffolding observed on north side of building",
+        "Building A",
+        "Third floor, near stairwell",
+        new NegativeObservationType(new RiskAssessment(Likelihood.LIKELY, Severity.MAJOR)),
+        "Area cordoned off, workers notified",
+        false,
+        List.of(UUID.fromString("660e8400-e29b-41d4-a716-446655440001")),
+        Instant.parse("2024-01-15T09:15:00Z"),
+        UUID.randomUUID()
+    );
   }
 
   @PostMapping("/{observationId}/closure")
-  UUID closeObservation(@PathVariable UUID observationId) {
-    return UUID.randomUUID();
+  ClosedObservation closeObservation(@PathVariable UUID observationId) {
+    return new ClosedObservation(
+        observationId,
+        Instant.parse("2024-01-15T09:00:00Z"),
+        Instant.parse("2024-01-15T08:30:00Z"),
+        "John Smith",
+        "ABC Construction Ltd",
+        "Loose scaffolding observed on north side of building",
+        "Building A",
+        "Third floor, near stairwell",
+        new PositiveObservationType(),
+        "Issue resolved successfully",
+        true,
+        List.of(),
+        Instant.parse("2024-01-15T09:15:00Z"),
+        UUID.fromString("770e8400-e29b-41d4-a716-446655440001")
+    );
+  }
+
+  @PostMapping("/{observationId}/cancellation")
+  CancelledObservation cancelObservation(@PathVariable UUID observationId) {
+    return new CancelledObservation(
+        observationId,
+        Instant.parse("2024-01-15T09:00:00Z"),
+        Instant.parse("2024-01-15T08:30:00Z"),
+        "John Smith",
+        "ABC Construction Ltd",
+        "Duplicate observation - already reported",
+        "Building A",
+        "Third floor, near stairwell",
+        new PositiveObservationType(),
+        null,
+        false,
+        List.of(),
+        Instant.parse("2024-01-15T09:15:00Z"),
+        null,
+        Instant.parse("2024-01-15T10:00:00Z")
+    );
   }
 }

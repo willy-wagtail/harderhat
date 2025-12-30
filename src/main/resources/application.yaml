@@ -6,7 +6,15 @@ spring:
     username: sa
     password:
     driverClassName: org.h2.Driver
-  mvc:
-    apiversion:
-      use:
-        header: API-Version
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger
