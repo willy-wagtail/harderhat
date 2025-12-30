@@ -1,6 +1,7 @@
 package com.chiark.harderhat.observations.internal;
 
 import com.chiark.harderhat.actions.Action;
+import com.chiark.harderhat.observations.*;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;

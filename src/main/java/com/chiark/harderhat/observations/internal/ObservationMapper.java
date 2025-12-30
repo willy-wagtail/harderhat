@@ -1,8 +1,8 @@
 package com.chiark.harderhat.observations.internal;
 
+import com.chiark.harderhat.observations.*;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
