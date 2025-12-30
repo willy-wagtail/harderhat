@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
-import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -41,7 +41,7 @@ record DraftObservation(
     @Nullable ObservationType observationType,
     @Nullable String actionsTaken,
     @Nullable Boolean resolved,
-    @Nullable List<UUID> uploadedEvidence
+    @Nullable Set<UUID> uploadedEvidence
 
 ) implements Observation {
   DraftObservation(UUID id) {
@@ -67,7 +67,7 @@ record PendingTriageObservation(
     ObservationType observationType,
     @Nullable String actionsTaken,
     Boolean resolved,
-    @Nullable List<UUID> uploadedEvidence,
+    @Nullable Set<UUID> uploadedEvidence,
     Instant submittedAt
 ) implements Observation {
 
@@ -90,7 +90,7 @@ record ActionCreatedObservation(
     ObservationType observationType,
     @Nullable String actionsTaken,
     Boolean resolved,
-    @Nullable List<UUID> uploadedEvidence,
+    @Nullable Set<UUID> uploadedEvidence,
     Instant submittedAt,
     UUID actionId
 ) implements Observation {
@@ -114,7 +114,7 @@ record ClosedObservation(
     ObservationType observationType,
     @Nullable String actionsTaken,
     Boolean resolved,
-    @Nullable List<UUID> uploadedEvidence,
+    @Nullable Set<UUID> uploadedEvidence,
     Instant submittedAt,
     UUID actionId
 ) implements Observation {
@@ -125,7 +125,6 @@ record ClosedObservation(
     return ObservationStatus.CLOSED;
   }
 }
-
 
 record CancelledObservation(
     UUID id,
@@ -139,7 +138,7 @@ record CancelledObservation(
     ObservationType observationType,
     @Nullable String actionsTaken,
     Boolean resolved,
-    @Nullable List<UUID> uploadedEvidence,
+    @Nullable Set<UUID> uploadedEvidence,
     Instant submittedAt,
     @Nullable UUID actionId,
     Instant cancelledAt

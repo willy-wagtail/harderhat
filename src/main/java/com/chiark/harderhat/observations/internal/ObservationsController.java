@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @RestController
@@ -27,7 +28,7 @@ class ObservationsController {
             new NegativeObservationType(new RiskAssessment(Likelihood.LIKELY, Severity.MAJOR)),
             "Area cordoned off, workers notified",
             false,
-            List.of(UUID.fromString("660e8400-e29b-41d4-a716-446655440001")),
+            Set.of(UUID.fromString("660e8400-e29b-41d4-a716-446655440001")),
             Instant.parse("2024-01-15T09:15:00Z")
         ),
         new ClosedObservation(
@@ -42,7 +43,7 @@ class ObservationsController {
             new NegativeObservationType(new RiskAssessment(Likelihood.POSSIBLE, Severity.CRITICAL)),
             "Power shut off, area secured",
             true,
-            List.of(),
+            Set.of(),
             Instant.parse("2024-01-10T10:30:00Z"),
             UUID.fromString("770e8400-e29b-41d4-a716-446655440001")
         )
@@ -68,7 +69,7 @@ class ObservationsController {
         new PositiveObservationType(),
         "Area cordoned off, workers notified",
         false,
-        List.of(UUID.fromString("660e8400-e29b-41d4-a716-446655440001")),
+        Set.of(UUID.fromString("660e8400-e29b-41d4-a716-446655440001")),
         Instant.parse("2024-01-15T09:15:00Z")
     );
   }
@@ -87,7 +88,7 @@ class ObservationsController {
         new PositiveObservationType(),
         "Area cordoned off, workers notified",
         false,
-        List.of(
+        Set.of(
             UUID.fromString("660e8400-e29b-41d4-a716-446655440001"),
             UUID.fromString("770e8400-e29b-41d4-a716-446655440002")
         ),
@@ -109,7 +110,7 @@ class ObservationsController {
         new NegativeObservationType(new RiskAssessment(Likelihood.LIKELY, Severity.MAJOR)),
         "Area cordoned off, workers notified",
         false,
-        List.of(UUID.fromString("660e8400-e29b-41d4-a716-446655440001")),
+        Set.of(UUID.fromString("660e8400-e29b-41d4-a716-446655440001")),
         Instant.parse("2024-01-15T09:15:00Z"),
         UUID.randomUUID()
     );
@@ -129,7 +130,7 @@ class ObservationsController {
         new PositiveObservationType(),
         "Issue resolved successfully",
         true,
-        List.of(),
+        Set.of(),
         Instant.parse("2024-01-15T09:15:00Z"),
         UUID.fromString("770e8400-e29b-41d4-a716-446655440001")
     );
@@ -149,7 +150,7 @@ class ObservationsController {
         new PositiveObservationType(),
         null,
         false,
-        List.of(),
+        Set.of(),
         Instant.parse("2024-01-15T09:15:00Z"),
         null,
         Instant.parse("2024-01-15T10:00:00Z")
