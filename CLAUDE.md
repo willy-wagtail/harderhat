@@ -26,8 +26,9 @@ The codebase uses Spring Modulith with domain-driven modules:
 - **actions** - Action tracking (stub)
 
 Each module has:
-- Public domain types in the parent package (e.g., `observations/`)
-- Internal implementation in `internal/` subpackage (Controller, Service, Repository, Entity, Mapper)
+- Public API in the parent package (e.g., `observations/ObservationService.java`)
+- Domain types in `domain/` subpackage (sealed interfaces, records, value objects)
+- Infrastructure in `infrastructure/` subpackage (Controller, Repository, Entity, Mapper, DataAdapter)
 - `package-info.java` with `@NullMarked` annotation
 
 ### Domain Model: Observations
@@ -36,18 +37,17 @@ The observation lifecycle uses a **sealed record pattern** with state machine:
 
 ```
 DRAFT → PENDING_TRIAGE → ACTION_CREATED → CLOSED
-  ↓           ↓
-CANCELLED  CANCELLED
+  ↓           ↓                ↓
+CANCELLED  CANCELLED      CANCELLED
 ```
 
-Key sealed types in `observations/` (public API):
+Key sealed types in `observations/domain/` (public API):
 - `Observation` - Sealed interface with states: DraftObservation, PendingTriageObservation, ActionCreatedObservation, ClosedObservation, CancelledObservation
 - `ObservationType` - Sealed interface: PositiveObservationType, NegativeObservationType
-- `RiskAssessment` - Severity × Likelihood scoring (1-25 range)
+- `RiskAssessment` - Severity × Likelihood scoring
 
-Internal implementation in `observations/internal/`:
+Infrastructure in `observations/infrastructure/`:
 - `ObservationController` - REST endpoints
-- `ObservationService` - Business logic
 - `ObservationDataAdapter` - Infrastructure wrapper with Nullables pattern (see Testing section)
 - `ObservationRepository` - Spring Data JPA interface (used by adapter)
 - `ObservationEntity` - JPA entity (Lombok `@Builder`) with `ObservationMapper` for domain conversion
@@ -58,10 +58,10 @@ Base path: `/observations`
 
 Endpoints:
 - `GET /observations` - List observations
-- `POST /observations/draft-creation` - Create draft
+- `POST /observations/creation` - Create draft
 - `GET /observations/{id}` - Get observation
-- `POST /observations/{id}/draft-submission` - Submit for triage
-- `POST /observations/{id}/action-creation` - Create action
+- `POST /observations/{id}/submission` - Submit for triage
+- `POST /observations/{id}/actions/creation` - Create action
 - `POST /observations/{id}/closure` - Close observation
 - `POST /observations/{id}/cancellation` - Cancel observation
 
@@ -70,25 +70,16 @@ Endpoints:
 - **Swagger UI**: http://localhost:8080/swagger
 - **OpenAPI JSON**: http://localhost:8080/api-docs
 
-### Actuator Endpoints
-
-All endpoints exposed at http://localhost:8080/actuator (configured via `management.endpoints.web.exposure.include: "*"`)
-
-Key endpoints: `/actuator/health`, `/actuator/info`, `/actuator/modulith`, `/actuator/liquibase`, `/actuator/mappings`
-
 ### Database
 
 - **H2 in-memory** database (`jdbc:h2:mem:harderhat`)
 - **Spring Data JPA** for persistence
 - **Liquibase** migrations in `src/main/resources/db/changelog/`
 - H2 Console available at `/h2`
-- Tables: `observations`, `observation_evidence` (junction table for uploaded evidence)
 
-### Profiles
+### Actuator Endpoints
 
-- **default** - H2 in-memory, all actuator endpoints exposed
-- **dev** - Development configuration
-- **prod** - Production locked-down configuration
+All endpoints exposed at http://localhost:8080/actuator (configured via `management.endpoints.web.exposure.include: "*"`)
 
 ## Code Patterns
 

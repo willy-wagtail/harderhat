@@ -17,7 +17,6 @@ class ObservationRepositoryTest {
 
   @Test
   void save_findAll_findById() {
-    // Given
     Instant createdAt = Instant.now();
 
     ObservationEntity entity = ObservationEntity.builder()
@@ -25,25 +24,22 @@ class ObservationRepositoryTest {
         .createdAt(createdAt)
         .build();
 
-    // When
+    // save
     ObservationEntity savedEntity = repository.save(entity);
 
-    // Then
     assertThat(savedEntity.getId()).isNotNull();
 
-    // When
+    // findAll
     List<ObservationEntity> findAllResult = repository.findAll();
 
-    // Then
     assertThat(findAllResult)
         .hasSize(1)
         .first()
         .isEqualTo(savedEntity);
 
-    // When
+    // findById
     ObservationEntity findByIdResult = repository.findById(savedEntity.getId()).orElse(null);
 
-    // Then
     assertThat(findByIdResult).isEqualTo(savedEntity);
   }
 }

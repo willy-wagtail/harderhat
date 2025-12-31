@@ -27,7 +27,7 @@ class ObservationController {
   }
 
   @GetMapping("/{observationId}")
-  Observation get(@PathVariable UUID observationId) {
+  Observation getById(@PathVariable UUID observationId) {
     return service.getById(observationId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
   }
