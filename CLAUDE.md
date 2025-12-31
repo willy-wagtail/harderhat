@@ -113,13 +113,37 @@ class ObservationDataAdapter {
 }
 ```
 
-### WebMvcTest with Nullables
+### MockMvcTester with AssertJ
 
-Use `@WebMvcTest` with a `@TestConfiguration` to wire the service with a nulled adapter:
+Use `MockMvcTester` (Spring's AssertJ-style tester) with `@WebMvcTest` and a `@TestConfiguration` to wire the service with a nulled adapter:
 
 ```java
 @WebMvcTest(ObservationController.class)
 class ObservationControllerTest {
+    @Autowired
+    MockMvcTester mockMvcTester;
+
+    @Autowired
+    JsonMapper jsonMapper;  // Jackson 3 (tools.jackson.databind.json.JsonMapper)
+
+    @Test
+    void createDraft_returnsDraftObservation() {
+        var requestBody = """
+            {"siteId": "550e8400-e29b-41d4-a716-446655440000"}
+            """;
+
+        assertThat(mockMvcTester.post().uri("/observations/creation")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody))
+            .hasStatusOk()
+            .bodyJson()
+            .convertTo(DraftObservation.class)
+            .satisfies(draft -> {
+                assertThat(draft.id()).isNotNull();
+                assertThat(draft.status()).hasToString("DRAFT");
+            });
+    }
+
     @TestConfiguration
     static class Config {
         @Bean
@@ -133,12 +157,20 @@ class ObservationControllerTest {
 }
 ```
 
+Key patterns:
+- `mockMvcTester.get().uri(...)` / `mockMvcTester.post().uri(...)` for requests
+- `assertThat(request).hasStatusOk().bodyJson()...` for AssertJ-style assertions
+- `.convertTo(Class)` to deserialize response body
+- `.exchange()` + `getResponse().getContentAsString()` to extract data for subsequent requests
+- `JsonMapper` (Jackson 3) for serialization - auto-configured by Spring Boot 4
+
 This tests Controller + Service together with in-memory storage, avoiding mocks while keeping tests fast.
 
 ## Key Dependencies
 
 - Spring Modulith 2.0.1 (module verification, documentation generation, observability)
 - Spring Data JPA (database access)
+- Jackson 3 (`tools.jackson.databind.json.JsonMapper` replaces ObjectMapper)
 - SpringDoc OpenAPI 3.0.0 (Swagger UI and OpenAPI spec generation)
 - Liquibase (database migrations)
 - Lombok (annotation processing, `@Builder` for entities)
