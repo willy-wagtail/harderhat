@@ -1,9 +1,9 @@
-package com.chiark.harderhat.observations.internal;
+package com.chiark.harderhat.observations.infrastructure;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
-class ObservationDataAdapter {
+public class ObservationDataAdapter {
 
   private final DataSource dataSource;
 
@@ -11,27 +11,27 @@ class ObservationDataAdapter {
     this.dataSource = dataSource;
   }
 
-  static ObservationDataAdapter create(ObservationRepository jpaRepository) {
+  public static ObservationDataAdapter create(ObservationRepository jpaRepository) {
     return new ObservationDataAdapter(new RealDataSource(jpaRepository));
   }
 
-  static ObservationDataAdapter createNull() {
+  public static ObservationDataAdapter createNull() {
     return new ObservationDataAdapter(new StubbedDataSource(new HashMap<>()));
   }
 
-  static ObservationDataAdapter createNull(Map<UUID, ObservationEntity> initialData) {
+  public static ObservationDataAdapter createNull(Map<UUID, ObservationEntity> initialData) {
     return new ObservationDataAdapter(new StubbedDataSource(initialData));
   }
 
-  List<ObservationEntity> findAll() {
+  public List<ObservationEntity> findAll() {
     return dataSource.findAll();
   }
 
-  Optional<ObservationEntity> findById(UUID id) {
+  public Optional<ObservationEntity> findById(UUID id) {
     return dataSource.findById(id);
   }
 
-  ObservationEntity save(ObservationEntity entity) {
+  public ObservationEntity save(ObservationEntity entity) {
     return dataSource.save(entity);
   }
 

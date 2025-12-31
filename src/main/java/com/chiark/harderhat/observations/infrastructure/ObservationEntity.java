@@ -1,4 +1,4 @@
-package com.chiark.harderhat.observations.internal;
+package com.chiark.harderhat.observations.infrastructure;
 
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
@@ -23,7 +23,7 @@ import java.util.UUID;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-class ObservationEntity {
+public class ObservationEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

@@ -1,7 +1,7 @@
-package com.chiark.harderhat.observations.internal;
+package com.chiark.harderhat.observations.infrastructure;
 
-import com.chiark.harderhat.actions.Action;
-import com.chiark.harderhat.observations.*;
+import com.chiark.harderhat.observations.ObservationService;
+import com.chiark.harderhat.observations.domain.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -26,19 +26,19 @@ class ObservationController {
     return service.getAll();
   }
 
-  @PostMapping("/draft-creation")
-  DraftObservation createDraft() {
-    return service.createDraft();
-  }
-
   @GetMapping("/{observationId}")
   Observation get(@PathVariable UUID observationId) {
     return service.getById(observationId)
         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
   }
 
-  @PostMapping("/{observationId}/draft-submission")
-  PendingTriageObservation submitDraft(@PathVariable UUID observationId, @RequestBody SubmissionRequest request) {
+  @PostMapping("/creation")
+  DraftObservation createDraft(@RequestBody CreateDraftObservationRequest request) {
+    return service.createDraft(request.siteId());
+  }
+
+  @PostMapping("/{observationId}/submission")
+  PendingTriageObservation submitDraft(@PathVariable UUID observationId, @RequestBody SubmitObservationRequest request) {
     return new PendingTriageObservation(
         UUID.randomUUID(),
         Instant.parse("2024-01-15T09:00:00Z"),
@@ -59,8 +59,8 @@ class ObservationController {
     );
   }
 
-  @PostMapping("/{observationId}/action-creation")
-  ActionCreatedObservation createAction(@PathVariable UUID observationId, @RequestBody Action action) {
+  @PostMapping("/{observationId}/actions/creation")
+  ActionCreatedObservation createAction(@PathVariable UUID observationId, @RequestBody CreateObservationActionRequest request) {
     return new ActionCreatedObservation(
         observationId,
         Instant.parse("2024-01-15T09:00:00Z"),

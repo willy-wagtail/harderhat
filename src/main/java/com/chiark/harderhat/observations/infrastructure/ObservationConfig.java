@@ -1,4 +1,4 @@
-package com.chiark.harderhat.observations.internal;
+package com.chiark.harderhat.observations.infrastructure;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

@@ -1,12 +1,12 @@
-package com.chiark.harderhat.observations.internal;
+package com.chiark.harderhat.observations.infrastructure;
 
-import com.chiark.harderhat.observations.*;
+import com.chiark.harderhat.observations.domain.*;
 import org.springframework.stereotype.Component;
 
 @Component
-class ObservationMapper {
+public class ObservationMapper {
 
-  Observation toDomain(ObservationEntity entity) {
+  public Observation toDomain(ObservationEntity entity) {
     return switch (ObservationStatus.valueOf(entity.getStatus())) {
       case DRAFT -> new DraftObservation(
           entity.getId(),
@@ -22,6 +22,7 @@ class ObservationMapper {
           entity.getResolved(),
           entity.getEvidence()
       );
+
       case PENDING_TRIAGE -> new PendingTriageObservation(
           entity.getId(),
           entity.getCreatedAt(),
@@ -37,6 +38,7 @@ class ObservationMapper {
           entity.getEvidence(),
           entity.getSubmittedAt()
       );
+
       case ACTION_CREATED -> new ActionCreatedObservation(
           entity.getId(),
           entity.getCreatedAt(),
@@ -53,6 +55,7 @@ class ObservationMapper {
           entity.getSubmittedAt(),
           entity.getActionId()
       );
+
       case CLOSED -> new ClosedObservation(
           entity.getId(),
           entity.getCreatedAt(),
@@ -69,6 +72,7 @@ class ObservationMapper {
           entity.getSubmittedAt(),
           entity.getActionId()
       );
+
       case CANCELLED -> new CancelledObservation(
           entity.getId(),
           entity.getCreatedAt(),
@@ -89,7 +93,7 @@ class ObservationMapper {
     };
   }
 
-  ObservationEntity toEntity(Observation o) {
+  public ObservationEntity toEntity(Observation o) {
     var builder = ObservationEntity.builder()
         .id(o.id())
         .status(o.status().name())
@@ -109,17 +113,21 @@ class ObservationMapper {
 
     return switch (o) {
       case DraftObservation _ -> builder.build();
+
       case PendingTriageObservation p -> builder
           .submittedAt(p.submittedAt())
           .build();
+
       case ActionCreatedObservation a -> builder
           .submittedAt(a.submittedAt())
           .actionId(a.actionId())
           .build();
+
       case ClosedObservation c -> builder
           .submittedAt(c.submittedAt())
           .actionId(c.actionId())
           .build();
+
       case CancelledObservation x -> builder
           .submittedAt(x.submittedAt())
           .actionId(x.actionId())

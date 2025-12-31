@@ -1,4 +1,4 @@
-package com.chiark.harderhat.observations;
+package com.chiark.harderhat.observations.domain;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import org.jspecify.annotations.Nullable;

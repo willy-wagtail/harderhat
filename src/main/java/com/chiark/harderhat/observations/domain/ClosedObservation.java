@@ -1,4 +1,4 @@
-package com.chiark.harderhat.observations;
+package com.chiark.harderhat.observations.domain;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import org.jspecify.annotations.Nullable;
@@ -7,7 +7,7 @@ import java.time.Instant;
 import java.util.Set;
 import java.util.UUID;
 
-public record CancelledObservation(
+public record ClosedObservation(
     UUID id,
     Instant createdAt,
     Instant observedAt,
@@ -21,13 +21,12 @@ public record CancelledObservation(
     Boolean resolved,
     @Nullable Set<UUID> uploadedEvidence,
     Instant submittedAt,
-    @Nullable UUID actionId,
-    Instant cancelledAt
+    UUID actionId
 ) implements Observation {
 
   @Override
   @JsonProperty
   public ObservationStatus status() {
-    return ObservationStatus.CANCELLED;
+    return ObservationStatus.CLOSED;
   }
 }

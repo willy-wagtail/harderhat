@@ -1,5 +1,6 @@
-package com.chiark.harderhat.observations.internal;
+package com.chiark.harderhat.observations.infrastructure;
 
+import com.chiark.harderhat.observations.ObservationService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -40,6 +41,7 @@ class ObservationControllerTest {
     @Test
     void createDraft_returnsDraftObservation() throws Exception {
         mockMvc.perform(post("/observations/draft-creation"))
+            // add request body
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.id").exists())
             .andExpect(jsonPath("$.status").value("DRAFT"))
