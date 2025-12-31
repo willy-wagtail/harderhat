@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Configuration;
 class ObservationConfig {
 
     @Bean
-    ObservationDataAdapter observationRepository(ObservationRepository jpaRepository) {
+    ObservationDataAdapter observationDataAdapter(ObservationRepository jpaRepository) {
         return ObservationDataAdapter.create(jpaRepository);
     }
 }
