@@ -1,7 +1,10 @@
 package com.chiark.harderhat.observations.infrastructure;
 
 import com.chiark.harderhat.observations.ObservationService;
-import com.chiark.harderhat.observations.domain.*;
+import com.chiark.harderhat.observations.models.*;
+import com.chiark.harderhat.observations.models.requests.CreateDraftObservationRequest;
+import com.chiark.harderhat.observations.models.requests.CreateObservationActionRequest;
+import com.chiark.harderhat.observations.models.requests.SubmitObservationRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -34,29 +37,12 @@ class ObservationController {
 
   @PostMapping("/creation")
   DraftObservation createDraft(@RequestBody CreateDraftObservationRequest request) {
-    return service.createDraft(request.siteId());
+    return service.createDraft(request);
   }
 
   @PostMapping("/{observationId}/submission")
-  PendingTriageObservation submitDraft(@PathVariable UUID observationId, @RequestBody SubmitObservationRequest request) {
-    return new PendingTriageObservation(
-        UUID.randomUUID(),
-        Instant.parse("2024-01-15T09:00:00Z"),
-        Instant.parse("2024-01-15T08:30:00Z"),
-        "John Smith",
-        "ABC Construction Ltd",
-        "Loose scaffolding observed on north side of building",
-        "Building A",
-        "Third floor, near stairwell",
-        new PositiveObservationType(),
-        "Area cordoned off, workers notified",
-        false,
-        Set.of(
-            UUID.fromString("660e8400-e29b-41d4-a716-446655440001"),
-            UUID.fromString("770e8400-e29b-41d4-a716-446655440002")
-        ),
-        Instant.parse("2024-01-15T09:15:00Z")
-    );
+  ObservationSubmissionResult submitDraft(@PathVariable UUID observationId, @RequestBody SubmitObservationRequest request) {
+    return service.submitDraft(observationId, request);
   }
 
   @PostMapping("/{observationId}/actions/creation")
@@ -76,26 +62,6 @@ class ObservationController {
         Set.of(UUID.fromString("660e8400-e29b-41d4-a716-446655440001")),
         Instant.parse("2024-01-15T09:15:00Z"),
         UUID.randomUUID()
-    );
-  }
-
-  @PostMapping("/{observationId}/closure")
-  ClosedObservation closeObservation(@PathVariable UUID observationId) {
-    return new ClosedObservation(
-        observationId,
-        Instant.parse("2024-01-15T09:00:00Z"),
-        Instant.parse("2024-01-15T08:30:00Z"),
-        "John Smith",
-        "ABC Construction Ltd",
-        "Loose scaffolding observed on north side of building",
-        "Building A",
-        "Third floor, near stairwell",
-        new PositiveObservationType(),
-        "Issue resolved successfully",
-        true,
-        Set.of(),
-        Instant.parse("2024-01-15T09:15:00Z"),
-        UUID.fromString("770e8400-e29b-41d4-a716-446655440001")
     );
   }
 

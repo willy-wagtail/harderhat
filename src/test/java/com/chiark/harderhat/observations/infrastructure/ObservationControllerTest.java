@@ -1,8 +1,7 @@
 package com.chiark.harderhat.observations.infrastructure;
 
 import com.chiark.harderhat.observations.ObservationService;
-import com.chiark.harderhat.observations.domain.CreateDraftObservationRequest;
-import com.chiark.harderhat.observations.domain.DraftObservation;
+import com.chiark.harderhat.observations.models.DraftObservation;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -27,11 +26,11 @@ class ObservationControllerTest {
 
   @Test
   void getAll_returnsObservationsList() {
-    var mvcRequest = mockMvcTester
-        .get()
-        .uri("/observations");
-
-    assertThat(mvcRequest)
+    assertThat(
+        mockMvcTester
+            .get()
+            .uri("/observations")
+    )
         .hasStatusOk()
         .bodyJson()
         .extractingPath("$")
@@ -44,13 +43,13 @@ class ObservationControllerTest {
             {"siteId": "550e8400-e29b-41d4-a716-446655440000"}
         """;
 
-    var mvcRequest = mockMvcTester
-        .post()
-        .uri("/observations/creation")
-        .contentType(MediaType.APPLICATION_JSON)
-        .content(requestBody);
-
-    assertThat(mvcRequest)
+    assertThat(
+        mockMvcTester
+            .post()
+            .uri("/observations/creation")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(requestBody)
+    )
         .hasStatusOk()
         .bodyJson()
         .convertTo(DraftObservation.class)
@@ -65,36 +64,44 @@ class ObservationControllerTest {
 
   @Test
   void getById_returns404_whenNotFound() {
-    UUID unknownId = UUID.randomUUID();
-
-    assertThat(mockMvcTester.get().uri("/observations/{id}", unknownId))
-        .hasStatus(404);
+    assertThat(
+        mockMvcTester
+            .get()
+            .uri("/observations/{id}", UUID.randomUUID())
+    ).hasStatus(404);
   }
 
   @Test
   void getById_returnsObservation_whenFound() throws Exception {
-    var request = new CreateDraftObservationRequest(UUID.randomUUID());
+    var requestBody = """
+            {"siteId": "550e8400-e29b-41d4-a716-446655440000"}
+        """;
 
-    // Create a draft first
-    var createResult = mockMvcTester.post().uri("/observations/creation")
+    var createDraftResult = mockMvcTester
+        .post()
+        .uri("/observations/creation")
         .contentType(MediaType.APPLICATION_JSON)
-        .content(jsonMapper.writeValueAsString(request))
+        .content(requestBody)
         .exchange();
 
-    assertThat(createResult).hasStatusOk();
+    assertThat(createDraftResult).hasStatusOk();
 
-    var created = jsonMapper.readValue(
-        createResult.getResponse().getContentAsString(),
-        DraftObservation.class
-    );
+    var draftObservation = jsonMapper
+        .readValue(
+            createDraftResult.getResponse().getContentAsString(),
+            DraftObservation.class
+        );
 
-    // Fetch the created observation
-    assertThat(mockMvcTester.get().uri("/observations/{id}", created.id()))
+    assertThat(
+        mockMvcTester
+            .get()
+            .uri("/observations/{id}", draftObservation.id())
+    )
         .hasStatusOk()
         .bodyJson()
         .convertTo(DraftObservation.class)
         .satisfies(draft -> {
-          assertThat(draft.id()).isEqualTo(created.id());
+          assertThat(draft.id()).isEqualTo(draftObservation.id());
           assertThat(draft.status()).hasToString("DRAFT");
         });
   }

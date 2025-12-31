@@ -1,4 +1,4 @@
-package com.chiark.harderhat.observations.domain;
+package com.chiark.harderhat.observations.models.requests;
 
 import java.util.UUID;
 

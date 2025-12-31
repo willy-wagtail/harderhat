@@ -1,10 +1,13 @@
 package com.chiark.harderhat.observations;
 
+import com.chiark.harderhat.observations.models.*;
+import com.chiark.harderhat.observations.models.exceptions.InvalidObservationStateException;
+import com.chiark.harderhat.observations.models.exceptions.ObservationNotFoundException;
+import com.chiark.harderhat.observations.models.requests.CreateDraftObservationRequest;
+import com.chiark.harderhat.observations.models.requests.SubmitObservationRequest;
 import com.chiark.harderhat.observations.infrastructure.ObservationDataAdapter;
 import com.chiark.harderhat.observations.infrastructure.ObservationEntity;
 import com.chiark.harderhat.observations.infrastructure.ObservationMapper;
-import com.chiark.harderhat.observations.domain.DraftObservation;
-import com.chiark.harderhat.observations.domain.Observation;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -33,7 +36,7 @@ public class ObservationService {
     return adapter.findById(observationId).map(mapper::toDomain);
   }
 
-  public DraftObservation createDraft(UUID siteId) {
+  public DraftObservation createDraft(CreateDraftObservationRequest request) {
     // todo validate siteId exists
     // todo need a mapping between sites and observations
 
@@ -45,5 +48,54 @@ public class ObservationService {
     ObservationEntity saved = adapter.save(entity);
 
     return (DraftObservation) mapper.toDomain(saved);
+  }
+
+  public ObservationSubmissionResult submitDraft(UUID observationId, SubmitObservationRequest request) {
+    ObservationEntity entity = adapter.findById(observationId)
+        .orElseThrow(() -> new ObservationNotFoundException(observationId));
+
+    if (!ObservationStatus.DRAFT.name().equals(entity.getStatus())) {
+      throw new InvalidObservationStateException(observationId, entity.getStatus(), ObservationStatus.DRAFT.name());
+    }
+
+    // todo: validate evidence ids exist
+
+    ObservationStatus nextStatus = Boolean.TRUE.equals(request.resolved())
+        ? ObservationStatus.ALREADY_RESOLVED
+        : ObservationStatus.PENDING_TRIAGE;
+
+    ObservationEntity updated = ObservationEntity.builder()
+        .id(entity.getId())
+        .status(nextStatus.name())
+        .createdAt(entity.getCreatedAt())
+        .observedAt(request.observedAt())
+        .observerName(request.observerName())
+        .reportingSubcontractor(request.reportingSubcontractor())
+        .observation(request.observation())
+        .primaryLocation(request.primaryLocation())
+        .locationDescription(request.locationDescription())
+        .observationType(request.observationType().type().name())
+        .riskLikelihood(toRiskLikelihood(request.observationType()))
+        .riskSeverity(toRiskSeverity(request.observationType()))
+        .actionsTaken(request.actionsTaken())
+        .resolved(request.resolved())
+        .evidence(request.uploadedEvidence())
+        .submittedAt(Instant.now())
+        .build();
+
+    ObservationEntity saved = adapter.save(updated);
+    return (ObservationSubmissionResult) mapper.toDomain(saved);
+  }
+
+  private String toRiskLikelihood(ObservationType type) {
+    return type instanceof NegativeObservationType(RiskAssessment riskAssessment)
+        ? riskAssessment.likelihood().name()
+        : null;
+  }
+
+  private String toRiskSeverity(ObservationType type) {
+    return type instanceof NegativeObservationType(RiskAssessment riskAssessment)
+        ? riskAssessment.severity().name()
+        : null;
   }
 }

@@ -27,7 +27,9 @@ The codebase uses Spring Modulith with domain-driven modules:
 
 Each module has:
 - Public API in the parent package (e.g., `observations/ObservationService.java`)
-- Domain types in `domain/` subpackage (sealed interfaces, records, value objects)
+- Domain types in `models/` subpackage (sealed interfaces, records, value objects)
+- Request DTOs in `models/requests/` subpackage
+- Exceptions in `models/exceptions/` subpackage
 - Infrastructure in `infrastructure/` subpackage (Controller, Repository, Entity, Mapper, DataAdapter)
 - `package-info.java` with `@NullMarked` annotation
 
@@ -39,10 +41,13 @@ The observation lifecycle uses a **sealed record pattern** with state machine:
 DRAFT → PENDING_TRIAGE → ACTION_CREATED → CLOSED
   ↓           ↓                ↓
 CANCELLED  CANCELLED      CANCELLED
+
+DRAFT → ALREADY_RESOLVED (when resolved=true at submission, skips triage)
 ```
 
-Key sealed types in `observations/domain/` (public API):
-- `Observation` - Sealed interface with states: DraftObservation, PendingTriageObservation, ActionCreatedObservation, ClosedObservation, CancelledObservation
+Key sealed types in `observations/models/` (public API):
+- `Observation` - Sealed interface with states: DraftObservation, PendingTriageObservation, ActionCreatedObservation, ClosedObservation, ResolvedObservation, CancelledObservation
+- `ObservationSubmissionResult` - Sealed interface for submission outcomes: PendingTriageObservation, ResolvedObservation
 - `ObservationType` - Sealed interface: PositiveObservationType, NegativeObservationType
 - `RiskAssessment` - Severity × Likelihood scoring
 

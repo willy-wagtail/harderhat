@@ -1,4 +1,4 @@
-package com.chiark.harderhat.observations.domain;
+package com.chiark.harderhat.observations.models;
 
 import org.jspecify.annotations.Nullable;
 
@@ -6,7 +6,7 @@ import java.time.Instant;
 import java.util.Set;
 import java.util.UUID;
 
-public sealed interface Observation permits DraftObservation, PendingTriageObservation, ActionCreatedObservation, ClosedObservation, CancelledObservation {
+public sealed interface Observation permits DraftObservation, PendingTriageObservation, ActionCreatedObservation, ClosedObservation, ResolvedObservation, CancelledObservation {
 
   UUID id();
 

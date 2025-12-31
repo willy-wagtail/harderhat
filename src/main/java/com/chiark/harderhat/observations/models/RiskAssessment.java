@@ -1,4 +1,4 @@
-package com.chiark.harderhat.observations.domain;
+package com.chiark.harderhat.observations.models;
 
 public record RiskAssessment(Likelihood likelihood, Severity severity) {
 

@@ -1,6 +1,6 @@
 package com.chiark.harderhat.observations.infrastructure;
 
-import com.chiark.harderhat.observations.domain.*;
+import com.chiark.harderhat.observations.models.*;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -73,6 +73,21 @@ public class ObservationMapper {
           entity.getActionId()
       );
 
+      case ALREADY_RESOLVED -> new ResolvedObservation(
+          entity.getId(),
+          entity.getCreatedAt(),
+          entity.getObservedAt(),
+          entity.getObserverName(),
+          entity.getReportingSubcontractor(),
+          entity.getObservation(),
+          entity.getPrimaryLocation(),
+          entity.getLocationDescription(),
+          toObservationType(entity),
+          entity.getActionsTaken(),
+          entity.getEvidence(),
+          entity.getSubmittedAt()
+      );
+
       case CANCELLED -> new CancelledObservation(
           entity.getId(),
           entity.getCreatedAt(),
@@ -118,6 +133,10 @@ public class ObservationMapper {
           .submittedAt(p.submittedAt())
           .build();
 
+      case ResolvedObservation r -> builder
+          .submittedAt(r.submittedAt())
+          .build();
+
       case ActionCreatedObservation a -> builder
           .submittedAt(a.submittedAt())
           .actionId(a.actionId())
@@ -142,6 +161,7 @@ public class ObservationMapper {
     }
     return switch (ObservationTypeEnum.valueOf(entity.getObservationType())) {
       case POSITIVE -> new PositiveObservationType();
+
       case NEGATIVE -> new NegativeObservationType(
           new RiskAssessment(
               Likelihood.valueOf(entity.getRiskLikelihood()),
