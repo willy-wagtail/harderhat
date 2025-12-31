@@ -2,7 +2,9 @@ package com.chiark.harderhat.observations.internal;
 
 import com.chiark.harderhat.actions.Action;
 import com.chiark.harderhat.observations.*;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 import java.util.List;
@@ -31,21 +33,8 @@ class ObservationController {
 
   @GetMapping("/{observationId}")
   Observation get(@PathVariable UUID observationId) {
-    return new PendingTriageObservation(
-        observationId,
-        Instant.parse("2024-01-15T09:00:00Z"),
-        Instant.parse("2024-01-15T08:30:00Z"),
-        "John Smith",
-        "ABC Construction Ltd",
-        "Loose scaffolding observed on north side of building",
-        "Building A",
-        "Third floor, near stairwell",
-        new PositiveObservationType(),
-        "Area cordoned off, workers notified",
-        false,
-        Set.of(UUID.fromString("660e8400-e29b-41d4-a716-446655440001")),
-        Instant.parse("2024-01-15T09:15:00Z")
-    );
+    return service.getById(observationId)
+        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
   }
 
   @PostMapping("/{observationId}/draft-submission")
