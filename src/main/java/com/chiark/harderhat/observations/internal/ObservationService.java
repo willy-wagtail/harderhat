@@ -12,22 +12,22 @@ import java.util.UUID;
 @Service
 class ObservationService {
 
-  private final ObservationRepository repository;
+  private final ObservationDataAdapter adapter;
   private final ObservationMapper mapper;
 
-  ObservationService(ObservationRepository repository, ObservationMapper mapper) {
-    this.repository = repository;
+  ObservationService(ObservationDataAdapter adapter, ObservationMapper mapper) {
+    this.adapter = adapter;
     this.mapper = mapper;
   }
 
   List<Observation> getAll() {
-    return repository.findAll().stream()
+    return adapter.findAll().stream()
         .map(mapper::toDomain)
         .toList();
   }
 
   Optional<Observation> getById(UUID observationId) {
-    return repository.findById(observationId).map(mapper::toDomain);
+    return adapter.findById(observationId).map(mapper::toDomain);
   }
 
   DraftObservation createDraft() {
@@ -35,7 +35,7 @@ class ObservationService {
         .status("DRAFT")
         .createdAt(Instant.now())
         .build();
-    ObservationEntity saved = repository.save(entity);
+    ObservationEntity saved = adapter.save(entity);
     return (DraftObservation) mapper.toDomain(saved);
   }
 }

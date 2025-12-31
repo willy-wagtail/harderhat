@@ -48,7 +48,8 @@ Key sealed types in `observations/` (public API):
 Internal implementation in `observations/internal/`:
 - `ObservationController` - REST endpoints
 - `ObservationService` - Business logic
-- `ObservationRepository` - Spring Data JPA repository
+- `ObservationDataAdapter` - Infrastructure wrapper with Nullables pattern (see Testing section)
+- `ObservationRepository` - Spring Data JPA interface (used by adapter)
 - `ObservationEntity` - JPA entity (Lombok `@Builder`) with `ObservationMapper` for domain conversion
 
 ### REST API
@@ -95,6 +96,53 @@ Key endpoints: `/actuator/health`, `/actuator/info`, `/actuator/modulith`, `/act
 - **Immutability**: Domain models are records
 - **Sealed types**: Restrict inheritance for type safety
 - **JSON**: Use `@JsonProperty` annotations for field mapping
+
+## Testing
+
+### Nullables Pattern
+
+Infrastructure wrappers use the [Nullables pattern](https://www.jamesshore.com/v2/projects/nullables/testing-without-mocks) by James Shore for sociable testing without mocks.
+
+`ObservationDataAdapter` wraps database access with factory methods:
+- `create(jpaRepository)` - Production: delegates to Spring Data JPA
+- `createNull()` - Testing: in-memory storage (stubbed)
+- `createNull(initialData)` - Testing: pre-populated in-memory storage
+
+Structure (all in one file):
+```java
+class ObservationDataAdapter {
+    static ObservationDataAdapter create(ObservationRepository jpa) { ... }
+    static ObservationDataAdapter createNull() { ... }
+
+    // Business methods: findAll(), findById(), save()
+
+    private interface DataSource { ... }
+    private record RealDataSource(ObservationRepository jpa) implements DataSource { ... }
+    private record StubbedDataSource(Map<UUID, ObservationEntity> data) implements DataSource { ... }
+}
+```
+
+### WebMvcTest with Nullables
+
+Use `@WebMvcTest` with a `@TestConfiguration` to wire the service with a nulled adapter:
+
+```java
+@WebMvcTest(ObservationController.class)
+class ObservationControllerTest {
+    @TestConfiguration
+    static class Config {
+        @Bean
+        ObservationService observationService() {
+            return new ObservationService(
+                ObservationDataAdapter.createNull(),
+                new ObservationMapper()
+            );
+        }
+    }
+}
+```
+
+This tests Controller + Service together with in-memory storage, avoiding mocks while keeping tests fast.
 
 ## Key Dependencies
 
