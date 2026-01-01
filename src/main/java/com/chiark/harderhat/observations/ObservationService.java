@@ -1,13 +1,13 @@
 package com.chiark.harderhat.observations;
 
+import com.chiark.harderhat.observations.infrastructure.ObservationDataAdapter;
+import com.chiark.harderhat.observations.infrastructure.ObservationEntity;
+import com.chiark.harderhat.observations.infrastructure.ObservationMapper;
 import com.chiark.harderhat.observations.models.*;
 import com.chiark.harderhat.observations.models.exceptions.InvalidObservationStateException;
 import com.chiark.harderhat.observations.models.exceptions.ObservationNotFoundException;
 import com.chiark.harderhat.observations.models.requests.CreateDraftObservationRequest;
 import com.chiark.harderhat.observations.models.requests.SubmitObservationRequest;
-import com.chiark.harderhat.observations.infrastructure.ObservationDataAdapter;
-import com.chiark.harderhat.observations.infrastructure.ObservationEntity;
-import com.chiark.harderhat.observations.infrastructure.ObservationMapper;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -27,7 +27,11 @@ public class ObservationService {
   }
 
   public List<Observation> getAll() {
-    return adapter.findAll().stream()
+    // todo: consider siteId when getting all observations
+
+    return adapter
+        .findAll()
+        .stream()
         .map(mapper::toDomain)
         .toList();
   }
@@ -37,8 +41,7 @@ public class ObservationService {
   }
 
   public DraftObservation createDraft(CreateDraftObservationRequest request) {
-    // todo validate siteId exists
-    // todo need a mapping between sites and observations
+    requireSiteIdExists(request.siteId());
 
     ObservationEntity entity = ObservationEntity.builder()
         .status("DRAFT")
@@ -51,16 +54,14 @@ public class ObservationService {
   }
 
   public ObservationSubmissionResult submitDraft(UUID observationId, SubmitObservationRequest request) {
-    ObservationEntity entity = adapter.findById(observationId)
+    ObservationEntity entity = adapter
+        .findById(observationId)
         .orElseThrow(() -> new ObservationNotFoundException(observationId));
 
-    if (!ObservationStatus.DRAFT.name().equals(entity.getStatus())) {
-      throw new InvalidObservationStateException(observationId, entity.getStatus(), ObservationStatus.DRAFT.name());
-    }
+    requireStatus(entity, ObservationStatus.DRAFT);
+    requireEvidenceIdExists(entity);
 
-    // todo: validate evidence ids exist
-
-    ObservationStatus nextStatus = Boolean.TRUE.equals(request.resolved())
+    ObservationStatus nextStatus = request.resolved().equals(Boolean.TRUE)
         ? ObservationStatus.ALREADY_RESOLVED
         : ObservationStatus.PENDING_TRIAGE;
 
@@ -97,5 +98,19 @@ public class ObservationService {
     return type instanceof NegativeObservationType(RiskAssessment riskAssessment)
         ? riskAssessment.severity().name()
         : null;
+  }
+
+  private void requireStatus(ObservationEntity entity, ObservationStatus expectedStatus) {
+    if (!entity.getStatus().equals(expectedStatus.name())) {
+      throw new InvalidObservationStateException(entity.getId(), entity.getStatus(), expectedStatus.name());
+    }
+  }
+
+  private void requireEvidenceIdExists(ObservationEntity entity) {
+    // todo: validate evidence ids exist
+  }
+
+  private void requireSiteIdExists(UUID siteId) {
+    // todo: validate siteId exists
   }
 }

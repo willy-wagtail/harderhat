@@ -65,9 +65,8 @@ Endpoints:
 - `GET /observations` - List observations
 - `POST /observations/creation` - Create draft
 - `GET /observations/{id}` - Get observation
-- `POST /observations/{id}/submission` - Submit for triage
+- `POST /observations/{id}/submission` - Submit for triage (returns PendingTriageObservation or ResolvedObservation)
 - `POST /observations/{id}/actions/creation` - Create action
-- `POST /observations/{id}/closure` - Close observation
 - `POST /observations/{id}/cancellation` - Cancel observation
 
 ### API Documentation
@@ -92,6 +91,11 @@ All endpoints exposed at http://localhost:8080/actuator (configured via `managem
 - **Immutability**: Domain models are records
 - **Sealed types**: Restrict inheritance for type safety
 - **JSON**: Use `@JsonProperty` annotations for field mapping
+- **Exceptions**: Domain exceptions extend `RuntimeException` with `@ResponseStatus` for HTTP mapping:
+  ```java
+  @ResponseStatus(HttpStatus.NOT_FOUND)
+  public class ObservationNotFoundException extends RuntimeException { ... }
+  ```
 
 ## Testing
 
