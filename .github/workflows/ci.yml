@@ -13,7 +13,12 @@ jobs:
     steps:
       - name: Discord - Build started
         if: vars.DISCORD_NOTIFICATIONS != 'false'
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message || github.event.pull_request.title || 'N/A' }}
+          SHORT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
+          COMMIT_MSG_ESCAPED=$(echo "$COMMIT_MSG" | head -n1 | cut -c1-100 | jq -Rs '.' | sed 's/^"//;s/"$//')
+          SHORT_HASH="${SHORT_SHA:0:7}"
           curl -s -X POST "${{ secrets.DISCORD_WEBHOOK_URL }}" \
             -H "Content-Type: application/json" \
             -d "{
@@ -22,7 +27,8 @@ jobs:
                 \"color\": 3447003,
                 \"fields\": [
                   {\"name\": \"Branch\", \"value\": \"\`${{ github.ref_name }}\`\", \"inline\": true},
-                  {\"name\": \"Triggered by\", \"value\": \"${{ github.actor }}\", \"inline\": true}
+                  {\"name\": \"Triggered by\", \"value\": \"${{ github.actor }}\", \"inline\": true},
+                  {\"name\": \"Commit\", \"value\": \"\`$SHORT_HASH\` $COMMIT_MSG_ESCAPED\", \"inline\": false}
                 ],
                 \"footer\": {\"text\": \"${{ github.repository }}\"},
                 \"url\": \"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"
@@ -51,7 +57,12 @@ jobs:
 
       - name: Discord - Build succeeded
         if: success() && vars.DISCORD_NOTIFICATIONS != 'false'
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message || github.event.pull_request.title || 'N/A' }}
+          SHORT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
+          COMMIT_MSG_ESCAPED=$(echo "$COMMIT_MSG" | head -n1 | cut -c1-100 | jq -Rs '.' | sed 's/^"//;s/"$//')
+          SHORT_HASH="${SHORT_SHA:0:7}"
           curl -s -X POST "${{ secrets.DISCORD_WEBHOOK_URL }}" \
             -H "Content-Type: application/json" \
             -d "{
@@ -60,7 +71,8 @@ jobs:
                 \"color\": 3066993,
                 \"fields\": [
                   {\"name\": \"Branch\", \"value\": \"\`${{ github.ref_name }}\`\", \"inline\": true},
-                  {\"name\": \"Commit\", \"value\": \"\`${{ github.sha }}\`\", \"inline\": true}
+                  {\"name\": \"Triggered by\", \"value\": \"${{ github.actor }}\", \"inline\": true},
+                  {\"name\": \"Commit\", \"value\": \"\`$SHORT_HASH\` $COMMIT_MSG_ESCAPED\", \"inline\": false}
                 ],
                 \"footer\": {\"text\": \"${{ github.repository }}\"},
                 \"url\": \"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"
@@ -69,7 +81,12 @@ jobs:
 
       - name: Discord - Build failed
         if: failure() && vars.DISCORD_NOTIFICATIONS != 'false'
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message || github.event.pull_request.title || 'N/A' }}
+          SHORT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
+          COMMIT_MSG_ESCAPED=$(echo "$COMMIT_MSG" | head -n1 | cut -c1-100 | jq -Rs '.' | sed 's/^"//;s/"$//')
+          SHORT_HASH="${SHORT_SHA:0:7}"
           curl -s -X POST "${{ secrets.DISCORD_WEBHOOK_URL }}" \
             -H "Content-Type: application/json" \
             -d "{
@@ -78,7 +95,8 @@ jobs:
                 \"color\": 15158332,
                 \"fields\": [
                   {\"name\": \"Branch\", \"value\": \"\`${{ github.ref_name }}\`\", \"inline\": true},
-                  {\"name\": \"Commit\", \"value\": \"\`${{ github.sha }}\`\", \"inline\": true}
+                  {\"name\": \"Triggered by\", \"value\": \"${{ github.actor }}\", \"inline\": true},
+                  {\"name\": \"Commit\", \"value\": \"\`$SHORT_HASH\` $COMMIT_MSG_ESCAPED\", \"inline\": false}
                 ],
                 \"footer\": {\"text\": \"${{ github.repository }}\"},
                 \"url\": \"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"
