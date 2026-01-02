@@ -1,0 +1,9 @@
+###
+GET localhost:8080/observations
+
+###
+@observationId=3ea7bac7-7a80-4064-91f5-e13fd7181c
+GET localhost:8080/observations/{{observationId}}
+
+###
+POST localhost:8080/observations/draft-creation
