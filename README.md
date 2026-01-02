@@ -69,6 +69,19 @@ cd harderhat
 mvnw.cmd spring-boot:run
 ```
 
+**IntelliJ IDEA:**
+1. Open IntelliJ and select **File → Open**
+2. Navigate to the project folder and click **Open**
+3. Wait for IntelliJ to import the project (progress bar in the bottom right)
+4. If prompted, select **Trust Project**
+5. IntelliJ should auto-detect Java 25. If not:
+   - Go to **File → Project Structure → Project**
+   - Set SDK to Java 25 (download if needed via the dropdown)
+6. To run the application:
+   - Open `src/main/java/com/chiark/harderhat/HarderhatApplication.java`
+   - Click the green **▶** play button next to the `main` method
+   - Or right-click the file and select **Run 'HarderhatApplication'**
+
 The first run will download dependencies (this may take a few minutes).
 
 ### 3. Verify it's running
