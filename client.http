@@ -1,9 +1,16 @@
+@siteId=52faae52-ec06-401d-8801-217939282073
+@observationId=da5ded56-f894-4b98-a157-6813be319bad
+
 ###
 GET localhost:8080/observations
 
 ###
-@observationId=3ea7bac7-7a80-4064-91f5-e13fd7181c
 GET localhost:8080/observations/{{observationId}}
 
 ###
-POST localhost:8080/observations/draft-creation
+POST localhost:8080/observations/creation
+Content-Type: application/json
+
+{
+  "siteId": "{{siteId}}"
+}
