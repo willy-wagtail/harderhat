@@ -184,3 +184,11 @@ This tests Controller + Service together with in-memory storage, avoiding mocks 
 - Liquibase (database migrations)
 - Lombok (annotation processing, `@Builder` for entities)
 - JSpecify (null safety annotations)
+
+## CI/CD
+
+GitHub Actions workflow in `.github/workflows/ci.yml`:
+- Triggers on push to `main` and pull requests
+- Runs `mvn clean verify` (build + tests)
+- Uploads JAR artifact on successful main branch builds
+- Artifacts available in Actions tab for 30 days
