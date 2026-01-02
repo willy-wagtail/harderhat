@@ -4,15 +4,6 @@ spring:
   #    username: ${DB_USERNAME}
   #    password: ${DB_PASSWORD}
   #    driverClassName: org.postgresql.Driver
-  h2:
-    console:
-      enabled: false
-  devtools:
-    restart:
-      enabled: false
-  docker:
-    compose:
-      enabled: false
 
 management:
   endpoints:

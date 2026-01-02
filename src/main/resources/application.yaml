@@ -3,9 +3,27 @@ spring:
     name: harderhat
   profiles:
     active: local
+  h2:
+    console:
+      enabled: false
+  devtools:
+    restart:
+      enabled: false
+  docker:
+    compose:
+      enabled: false
 
 springdoc:
   api-docs:
     path: /api-docs
   swagger-ui:
     path: /swagger
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never

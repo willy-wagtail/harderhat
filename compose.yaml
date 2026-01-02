@@ -1,1 +1,9 @@
-services: {}
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: harderhat
+      POSTGRES_USER: harderhat
+      POSTGRES_PASSWORD: harderhat
+    ports:
+      - "5432:5432"

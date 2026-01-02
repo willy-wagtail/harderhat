@@ -6,7 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 mvn clean install                     # Full build
-mvn spring-boot:run                   # Run application
+mvn spring-boot:run                   # Run with default profile (local, H2 database)
+mvn spring-boot:run -Dspring-boot.run.profiles=local-docker  # Run with PostgreSQL via Docker Compose
 mvn test                              # Run all tests (includes module verification)
 mvn test -Dtest=ModulithTests         # Run module tests and generate documentation
 mvn test -Dtest=ClassName             # Run single test class
@@ -76,14 +77,13 @@ Endpoints:
 
 ### Database
 
-- **H2 in-memory** database (`jdbc:h2:mem:harderhat`)
-- **Spring Data JPA** for persistence
-- **Liquibase** migrations in `src/main/resources/db/changelog/`
-- H2 Console available at `/h2`
+**Spring Data JPA** with **Liquibase** migrations (`src/main/resources/db/changelog/`).
 
-### Actuator Endpoints
+Profiles:
+- **local** (default): H2 in-memory (`jdbc:h2:mem:harderhat`), H2 Console at `/h2`
+- **local-docker**: PostgreSQL 18 via Docker Compose (auto-configured by Spring Boot)
 
-All endpoints exposed at http://localhost:8080/actuator (configured via `management.endpoints.web.exposure.include: "*"`)
+The `local-docker` profile uses `compose.yaml` with Spring Boot's Docker Compose support - no manual datasource configuration needed.
 
 ## Code Patterns
 
