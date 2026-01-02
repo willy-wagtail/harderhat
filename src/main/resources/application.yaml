@@ -27,3 +27,11 @@ management:
   endpoint:
     health:
       show-details: never
+
+logging:
+  level:
+    org:
+      springframework:
+        web:
+          filter:
+            CommonsRequestLoggingFilter: DEBUG

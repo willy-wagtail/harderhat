@@ -83,9 +83,19 @@ Endpoints:
 
 Profiles:
 - **local** (default): H2 in-memory (`jdbc:h2:mem:harderhat`), H2 Console at `/h2`
-- **local-docker**: PostgreSQL 18 via Docker Compose (auto-configured by Spring Boot)
+- **local-docker**: PostgreSQL 18 + Grafana LGTM stack via Docker Compose
 
-The `local-docker` profile uses `compose.yaml` with Spring Boot's Docker Compose support - no manual datasource configuration needed.
+The `local-docker` profile uses `compose.yaml` with Spring Boot's Docker Compose support - datasource and OTLP endpoints are auto-configured.
+
+### Observability (local-docker profile)
+
+The `local-docker` profile includes a Grafana LGTM (Loki, Grafana, Tempo, Mimir) stack for metrics, traces, and logs:
+
+- **Grafana UI**: http://localhost:3000 (admin/admin)
+- **OTLP HTTP**: port 4318 (metrics, traces, logs)
+- **OTLP gRPC**: port 4317
+
+Spring Boot auto-configures OpenTelemetry to export to the LGTM stack. Tracing sampling is set to 100% for development.
 
 ## Code Patterns
 
