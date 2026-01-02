@@ -4,6 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Build Commands
 
+Use `mvn` or `./mvnw` (Maven wrapper - no Maven installation required).
+
 ```bash
 mvn clean install                     # Full build
 mvn spring-boot:run                   # Run with default profile (local, H2 database)

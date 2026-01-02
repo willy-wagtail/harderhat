@@ -1,5 +1,5 @@
 @siteId=52faae52-ec06-401d-8801-217939282073
-@observationId=e49dfd43-37ac-4878-8c22-8538deb061fd
+@observationId=5c203ab4-6b8e-4b92-8344-7b16a1b7666c
 
 ###
 GET localhost:8080/observations
