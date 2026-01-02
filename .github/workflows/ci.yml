@@ -11,6 +11,23 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Discord - Build started
+        if: vars.DISCORD_NOTIFICATIONS != 'false'
+        run: |
+          curl -s -X POST "${{ secrets.DISCORD_WEBHOOK_URL }}" \
+            -H "Content-Type: application/json" \
+            -d "{
+              \"embeds\": [{
+                \"title\": \"🚀 Build Started\",
+                \"color\": 3447003,
+                \"fields\": [
+                  {\"name\": \"Branch\", \"value\": \"\`${{ github.ref_name }}\`\", \"inline\": true},
+                  {\"name\": \"Triggered by\", \"value\": \"${{ github.actor }}\", \"inline\": true}
+                ],
+                \"footer\": {\"text\": \"${{ github.repository }}\"}
+              }]
+            }"
+
       - uses: actions/checkout@v4
 
       - name: Set up Java 25
@@ -30,3 +47,39 @@ jobs:
           name: harderhat-jar
           path: target/*.jar
           retention-days: 30
+
+      - name: Discord - Build succeeded
+        if: success() && vars.DISCORD_NOTIFICATIONS != 'false'
+        run: |
+          curl -s -X POST "${{ secrets.DISCORD_WEBHOOK_URL }}" \
+            -H "Content-Type: application/json" \
+            -d "{
+              \"embeds\": [{
+                \"title\": \"✅ Build Succeeded\",
+                \"color\": 3066993,
+                \"fields\": [
+                  {\"name\": \"Branch\", \"value\": \"\`${{ github.ref_name }}\`\", \"inline\": true},
+                  {\"name\": \"Commit\", \"value\": \"\`${{ github.sha }}\`\", \"inline\": true}
+                ],
+                \"footer\": {\"text\": \"${{ github.repository }}\"},
+                \"url\": \"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"
+              }]
+            }"
+
+      - name: Discord - Build failed
+        if: failure() && vars.DISCORD_NOTIFICATIONS != 'false'
+        run: |
+          curl -s -X POST "${{ secrets.DISCORD_WEBHOOK_URL }}" \
+            -H "Content-Type: application/json" \
+            -d "{
+              \"embeds\": [{
+                \"title\": \"❌ Build Failed\",
+                \"color\": 15158332,
+                \"fields\": [
+                  {\"name\": \"Branch\", \"value\": \"\`${{ github.ref_name }}\`\", \"inline\": true},
+                  {\"name\": \"Commit\", \"value\": \"\`${{ github.sha }}\`\", \"inline\": true},
+                  {\"name\": \"View Logs\", \"value\": \"[Click here](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})\", \"inline\": false}
+                ],
+                \"footer\": {\"text\": \"${{ github.repository }}\"}
+              }]
+            }"

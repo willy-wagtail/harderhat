@@ -23,17 +23,6 @@ Before running this project, you need to install:
 brew install openjdk@25
 ```
 
-**Windows:**
-1. Download from [Adoptium](https://adoptium.net/temurin/releases/?version=25)
-2. Run the installer
-3. Restart your terminal
-
-**Verify installation:**
-```bash
-java -version
-```
-You should see `openjdk version "25"` or similar.
-
 ### 2. Maven (optional)
 
 The project includes a Maven wrapper (`mvnw`), so you don't need to install Maven separately. But if you prefer:
@@ -41,11 +30,6 @@ The project includes a Maven wrapper (`mvnw`), so you don't need to install Mave
 **macOS:**
 ```bash
 brew install maven
-```
-
-**Windows:**
-```bash
-choco install maven
 ```
 
 ## Running the Application
