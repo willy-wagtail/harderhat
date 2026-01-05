@@ -67,22 +67,6 @@ class ObservationController {
 
   @PostMapping("/{observationId}/cancellation")
   CancelledObservation cancelObservation(@PathVariable UUID observationId) {
-    return new CancelledObservation(
-        observationId,
-        Instant.parse("2024-01-15T09:00:00Z"),
-        Instant.parse("2024-01-15T08:30:00Z"),
-        "John Smith",
-        "ABC Construction Ltd",
-        "Duplicate observation - already reported",
-        "Building A",
-        "Third floor, near stairwell",
-        new PositiveObservationType(),
-        null,
-        false,
-        Set.of(),
-        Instant.parse("2024-01-15T09:15:00Z"),
-        null,
-        Instant.parse("2024-01-15T10:00:00Z")
-    );
+    return service.cancelObservation(observationId);
   }
 }

@@ -22,11 +22,23 @@ public record ActionCreatedObservation(
     @Nullable Set<UUID> uploadedEvidence,
     Instant submittedAt,
     UUID actionId
-) implements Observation {
+) implements Observation, CancellableObservation {
 
   @Override
   @JsonProperty
   public ObservationStatus status() {
     return ObservationStatus.ACTION_CREATED;
+  }
+
+  @Override
+  public CancelledObservation cancel(Instant cancelledAt) {
+    return new CancelledObservation(
+        id, createdAt, observedAt, observerName, reportingSubcontractor,
+        observation, primaryLocation, locationDescription, observationType,
+        actionsTaken, resolved, uploadedEvidence,
+        submittedAt,
+        actionId,
+        cancelledAt
+    );
   }
 }

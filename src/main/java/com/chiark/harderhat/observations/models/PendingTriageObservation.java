@@ -21,11 +21,23 @@ public record PendingTriageObservation(
     Boolean resolved,
     @Nullable Set<UUID> uploadedEvidence,
     Instant submittedAt
-) implements Observation, ObservationSubmissionResult {
+) implements Observation, ObservationSubmissionResult, CancellableObservation {
 
   @Override
   @JsonProperty
   public ObservationStatus status() {
     return ObservationStatus.PENDING_TRIAGE;
+  }
+
+  @Override
+  public CancelledObservation cancel(Instant cancelledAt) {
+    return new CancelledObservation(
+        id, createdAt, observedAt, observerName, reportingSubcontractor,
+        observation, primaryLocation, locationDescription, observationType,
+        actionsTaken, resolved, uploadedEvidence,
+        submittedAt,
+        null,
+        cancelledAt
+    );
   }
 }

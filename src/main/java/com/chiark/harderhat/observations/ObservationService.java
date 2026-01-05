@@ -54,59 +54,55 @@ public class ObservationService {
   }
 
   public ObservationSubmissionResult submitDraft(UUID observationId, SubmitObservationRequest request) {
-    ObservationEntity entity = adapter
+    Observation observation = adapter
         .findById(observationId)
+        .map(mapper::toDomain)
         .orElseThrow(() -> new ObservationNotFoundException(observationId));
 
-    requireStatus(entity, ObservationStatus.DRAFT);
-    requireEvidenceIdExists(entity);
-
-    ObservationStatus nextStatus = request.resolved().equals(Boolean.TRUE)
-        ? ObservationStatus.ALREADY_RESOLVED
-        : ObservationStatus.PENDING_TRIAGE;
-
-    ObservationEntity updated = ObservationEntity.builder()
-        .id(entity.getId())
-        .status(nextStatus.name())
-        .createdAt(entity.getCreatedAt())
-        .observedAt(request.observedAt())
-        .observerName(request.observerName())
-        .reportingSubcontractor(request.reportingSubcontractor())
-        .observation(request.observation())
-        .primaryLocation(request.primaryLocation())
-        .locationDescription(request.locationDescription())
-        .observationType(request.observationType().type().name())
-        .riskLikelihood(toRiskLikelihood(request.observationType()))
-        .riskSeverity(toRiskSeverity(request.observationType()))
-        .actionsTaken(request.actionsTaken())
-        .resolved(request.resolved())
-        .evidence(request.uploadedEvidence())
-        .submittedAt(Instant.now())
-        .build();
-
-    ObservationEntity saved = adapter.save(updated);
-    return (ObservationSubmissionResult) mapper.toDomain(saved);
-  }
-
-  private String toRiskLikelihood(ObservationType type) {
-    return type instanceof NegativeObservationType(RiskAssessment riskAssessment)
-        ? riskAssessment.likelihood().name()
-        : null;
-  }
-
-  private String toRiskSeverity(ObservationType type) {
-    return type instanceof NegativeObservationType(RiskAssessment riskAssessment)
-        ? riskAssessment.severity().name()
-        : null;
-  }
-
-  private void requireStatus(ObservationEntity entity, ObservationStatus expectedStatus) {
-    if (!entity.getStatus().equals(expectedStatus.name())) {
-      throw new InvalidObservationStateException(entity.getId(), entity.getStatus(), expectedStatus.name());
+    if (!(observation instanceof DraftObservation draft)) {
+      throw new InvalidObservationStateException(
+          observationId, observation.status().name(), "a submittable state");
     }
+
+    requireEvidenceIdsExist(request);
+
+    DraftObservation updated = new DraftObservation(
+        draft.id(),
+        draft.createdAt(),
+        request.observedAt(),
+        request.observerName(),
+        request.reportingSubcontractor(),
+        request.observation(),
+        request.primaryLocation(),
+        request.locationDescription(),
+        request.observationType(),
+        request.actionsTaken(),
+        request.resolved(),
+        request.uploadedEvidence()
+    );
+
+    ObservationSubmissionResult submitted = updated.submit(Instant.now());
+    adapter.save(mapper.toEntity((Observation) submitted));
+    return submitted;
   }
 
-  private void requireEvidenceIdExists(ObservationEntity entity) {
+  public CancelledObservation cancelObservation(UUID observationId) {
+    Observation observation = adapter
+        .findById(observationId)
+        .map(mapper::toDomain)
+        .orElseThrow(() -> new ObservationNotFoundException(observationId));
+
+    if (!(observation instanceof CancellableObservation cancellable)) {
+      throw new InvalidObservationStateException(
+          observationId, observation.status().name(), "a cancellable state");
+    }
+
+    CancelledObservation cancelled = cancellable.cancel(Instant.now());
+    adapter.save(mapper.toEntity(cancelled));
+    return cancelled;
+  }
+
+  private void requireEvidenceIdsExist(SubmitObservationRequest request) {
     // todo: validate evidence ids exist
   }
 
