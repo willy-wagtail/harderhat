@@ -1,0 +1,51 @@
+databaseChangeLog:
+  - changeSet:
+      id: 3
+      author: system
+      changes:
+        - createTable:
+            tableName: sites
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: primary_contractor_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+
+        - createTable:
+            tableName: site_locations
+            columns:
+              - column:
+                  name: site_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: location_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+
+        - addPrimaryKey:
+            tableName: site_locations
+            columnNames: site_id, location_id
+            constraintName: pk_site_locations
+
+        - addForeignKeyConstraint:
+            baseTableName: site_locations
+            baseColumnNames: site_id
+            referencedTableName: sites
+            referencedColumnNames: id
+            constraintName: fk_site_locations_site
+            onDelete: CASCADE
