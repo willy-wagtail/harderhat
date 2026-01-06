@@ -3,6 +3,7 @@ package com.chiark.harderhat.sites.infrastructure;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -21,10 +22,9 @@ public class SiteEntity {
 
   private String name;
 
-  @ElementCollection
-  @CollectionTable(name = "site_locations", joinColumns = @JoinColumn(name = "site_id"))
-  @Column(name = "location_id")
-  private List<UUID> siteLocationIds;
+  @OneToMany(mappedBy = "site", cascade = CascadeType.ALL, orphanRemoval = true)
+  @Builder.Default
+  private List<SiteLocationEntity> locations = new ArrayList<>();
 
   private UUID primaryContractorId;
 }

@@ -27,20 +27,21 @@ databaseChangeLog:
             tableName: site_locations
             columns:
               - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
                   name: site_id
                   type: uuid
                   constraints:
                     nullable: false
-              - column:
-                  name: location_id
-                  type: uuid
-                  constraints:
-                    nullable: false
-
-        - addPrimaryKey:
-            tableName: site_locations
-            columnNames: site_id, location_id
-            constraintName: pk_site_locations
 
         - addForeignKeyConstraint:
             baseTableName: site_locations

@@ -18,7 +18,7 @@ Content-Type: application/json
 GET localhost:8080/sites
 
 ###
-@siteId=47a2ed7d-15e8-4929-8f52-223a95ad0764
+@siteId=17c19f55-8b1b-4e97-aa00-6283322b270a
 GET localhost:8080/sites/{{siteId}}
 
 ###
@@ -26,7 +26,23 @@ POST localhost:8080/sites/creation
 Content-Type: application/json
 
 {
-  "name": "Main Construction Site",
-  "siteLocationIds": [],
-  "primaryContractorId": "550e8400-e29b-41d4-a716-446655440000"
+  "name": "Main Construction Site 3",
+  "primaryContractorId": "550e8400-e29b-41d4-a716-446655440000",
+  "locations": [
+  ]
 }
+
+###
+GET localhost:8080/sites/{{siteId}}/locations
+
+###
+POST localhost:8080/sites/{{siteId}}/locations/creation
+Content-Type: application/json
+
+{
+  "name": "Building B - First Floor"
+}
+
+###
+@locationId=3c12d95d-812c-4c2e-9cf5-a6c9a08eddff
+DELETE localhost:8080/sites/{{siteId}}/locations/{{locationId}}
