@@ -35,12 +35,18 @@ public class SiteDataAdapter {
     return dataSource.save(entity);
   }
 
+  public void clear() {
+    dataSource.clear();
+  }
+
   private interface DataSource {
     List<SiteEntity> findAll();
 
     Optional<SiteEntity> findById(UUID id);
 
     SiteEntity save(SiteEntity entity);
+
+    void clear();
   }
 
   private record RealDataSource(SiteRepository jpaRepository) implements DataSource {
@@ -58,6 +64,11 @@ public class SiteDataAdapter {
     @Override
     public SiteEntity save(SiteEntity entity) {
       return jpaRepository.save(entity);
+    }
+
+    @Override
+    public void clear() {
+      jpaRepository.deleteAll();
     }
   }
 
@@ -85,8 +96,21 @@ public class SiteDataAdapter {
         entity.setId(id);
       }
 
+      if (entity.getLocations() != null) {
+        for (var location : entity.getLocations()) {
+          if (location.getId() == null) {
+            location.setId(UUID.randomUUID());
+          }
+        }
+      }
+
       data.put(id, entity);
       return entity;
+    }
+
+    @Override
+    public void clear() {
+      data.clear();
     }
   }
 }

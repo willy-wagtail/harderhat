@@ -2,6 +2,7 @@ package com.chiark.harderhat.observations.infrastructure;
 
 import com.chiark.harderhat.observations.ObservationService;
 import com.chiark.harderhat.observations.models.DraftObservation;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -24,13 +25,20 @@ class ObservationControllerTest {
   @Autowired
   JsonMapper jsonMapper;
 
+  @Autowired
+  ObservationDataAdapter observationDataAdapter;
+
+  @BeforeEach
+  void setUp() {
+    observationDataAdapter.clear();
+  }
+
   @Test
   void getAll_returnsObservationsList() {
-    assertThat(
-        mockMvcTester
-            .get()
-            .uri("/observations")
-    )
+    mockMvcTester
+        .get()
+        .uri("/observations")
+        .assertThat()
         .hasStatusOk()
         .bodyJson()
         .extractingPath("$")
@@ -43,13 +51,12 @@ class ObservationControllerTest {
             {"siteId": "550e8400-e29b-41d4-a716-446655440000"}
         """;
 
-    assertThat(
-        mockMvcTester
-            .post()
-            .uri("/observations/creation")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(requestBody)
-    )
+    mockMvcTester
+        .post()
+        .uri("/observations/creation")
+        .contentType(MediaType.APPLICATION_JSON)
+        .content(requestBody)
+        .assertThat()
         .hasStatusOk()
         .bodyJson()
         .convertTo(DraftObservation.class)
@@ -64,11 +71,11 @@ class ObservationControllerTest {
 
   @Test
   void getById_returns404_whenNotFound() {
-    assertThat(
-        mockMvcTester
-            .get()
-            .uri("/observations/{id}", UUID.randomUUID())
-    ).hasStatus(404);
+    mockMvcTester
+        .get()
+        .uri("/observations/{id}", UUID.randomUUID())
+        .assertThat()
+        .hasStatus(404);
   }
 
   @Test
@@ -92,11 +99,10 @@ class ObservationControllerTest {
             DraftObservation.class
         );
 
-    assertThat(
-        mockMvcTester
-            .get()
-            .uri("/observations/{id}", draftObservation.id())
-    )
+    mockMvcTester
+        .get()
+        .uri("/observations/{id}", draftObservation.id())
+        .assertThat()
         .hasStatusOk()
         .bodyJson()
         .convertTo(DraftObservation.class)
@@ -109,9 +115,14 @@ class ObservationControllerTest {
   @TestConfiguration
   static class Config {
     @Bean
-    ObservationService observationService() {
+    ObservationDataAdapter observationDataAdapter() {
+      return ObservationDataAdapter.createNull();
+    }
+
+    @Bean
+    ObservationService observationService(ObservationDataAdapter observationDataAdapter) {
       return new ObservationService(
-          ObservationDataAdapter.createNull(),
+          observationDataAdapter,
           new ObservationMapper()
       );
     }

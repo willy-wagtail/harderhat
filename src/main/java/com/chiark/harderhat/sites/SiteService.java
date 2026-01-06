@@ -76,7 +76,7 @@ public class SiteService {
         .map(SiteLocation::id)
         .collect(java.util.stream.Collectors.toSet());
 
-    Site updatedSite = site.addLocation(request.name());
+    Site updatedSite = site.createNewLocation(request.name());
     SiteEntity savedEntity = siteAdapter.save(siteMapper.toEntity(updatedSite));
     Site savedSite = siteMapper.toDomain(savedEntity);
 

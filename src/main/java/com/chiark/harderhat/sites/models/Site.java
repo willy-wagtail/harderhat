@@ -11,7 +11,7 @@ public record Site(
     UUID primaryContractorId
 ) {
 
-  public Site addLocation(String locationName) {
+  public Site createNewLocation(String locationName) {
     var newLocation = new SiteLocation(null, locationName);
 
     var updatedLocations = new ArrayList<>(locations);

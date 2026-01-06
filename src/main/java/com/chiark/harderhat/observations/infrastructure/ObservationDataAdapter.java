@@ -35,12 +35,18 @@ public class ObservationDataAdapter {
     return dataSource.save(entity);
   }
 
+  public void clear() {
+    dataSource.clear();
+  }
+
   private interface DataSource {
     List<ObservationEntity> findAll();
 
     Optional<ObservationEntity> findById(UUID id);
 
     ObservationEntity save(ObservationEntity entity);
+
+    void clear();
   }
 
   private record RealDataSource(ObservationRepository jpaRepository) implements DataSource {
@@ -58,6 +64,11 @@ public class ObservationDataAdapter {
     @Override
     public ObservationEntity save(ObservationEntity entity) {
       return jpaRepository.save(entity);
+    }
+
+    @Override
+    public void clear() {
+      jpaRepository.deleteAll();
     }
   }
 
@@ -87,6 +98,11 @@ public class ObservationDataAdapter {
 
       data.put(id, entity);
       return entity;
+    }
+
+    @Override
+    public void clear() {
+      data.clear();
     }
   }
 }
