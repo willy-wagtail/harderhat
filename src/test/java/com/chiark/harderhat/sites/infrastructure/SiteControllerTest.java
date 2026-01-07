@@ -1,5 +1,9 @@
 package com.chiark.harderhat.sites.infrastructure;
 
+import com.chiark.harderhat.contractors.ContractorService;
+import com.chiark.harderhat.contractors.infrastructure.ContractorDataAdapter;
+import com.chiark.harderhat.contractors.infrastructure.ContractorEntity;
+import com.chiark.harderhat.contractors.infrastructure.ContractorMapper;
 import com.chiark.harderhat.sites.SiteService;
 import com.chiark.harderhat.sites.models.Site;
 import com.chiark.harderhat.sites.models.SiteLocation;
@@ -20,6 +24,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @WebMvcTest(SiteController.class)
 class SiteControllerTest {
 
+  private static final UUID TEST_CONTRACTOR_ID = UUID.randomUUID();
+
   @Autowired
   MockMvcTester mockMvcTester;
 
@@ -29,9 +35,22 @@ class SiteControllerTest {
   @Autowired
   SiteDataAdapter siteDataAdapter;
 
+  @Autowired
+  ContractorDataAdapter contractorDataAdapter;
+
   @BeforeEach
   void setUp() {
     siteDataAdapter.clear();
+    contractorDataAdapter.clear();
+    createTestContractor();
+  }
+
+  private void createTestContractor() {
+    var contractorEntity = ContractorEntity.builder()
+        .id(TEST_CONTRACTOR_ID)
+        .name("Test Contractor")
+        .build();
+    contractorDataAdapter.save(contractorEntity);
   }
 
   @Test
@@ -52,9 +71,9 @@ class SiteControllerTest {
     var requestBody = """
         {
           "name": "Main Construction Site",
-          "primaryContractorId": "550e8400-e29b-41d4-a716-446655440000"
+          "primaryContractorId": "%s"
         }
-        """;
+        """.formatted(TEST_CONTRACTOR_ID);
 
     mockMvcTester
         .post()
@@ -68,7 +87,7 @@ class SiteControllerTest {
         .satisfies(site -> {
           assertThat(site.id()).isNotNull();
           assertThat(site.name()).isEqualTo("Main Construction Site");
-          assertThat(site.primaryContractorId()).isEqualTo(UUID.fromString("550e8400-e29b-41d4-a716-446655440000"));
+          assertThat(site.primaryContractorId()).isEqualTo(TEST_CONTRACTOR_ID);
           assertThat(site.locations()).isEmpty();
         });
   }
@@ -78,13 +97,13 @@ class SiteControllerTest {
     var requestBody = """
         {
           "name": "Site With Locations",
-          "primaryContractorId": "550e8400-e29b-41d4-a716-446655440000",
+          "primaryContractorId": "%s",
           "locations": [
             { "name": "Building A" },
             { "name": "Building B" }
           ]
         }
-        """;
+        """.formatted(TEST_CONTRACTOR_ID);
 
     mockMvcTester
         .post()
@@ -98,7 +117,7 @@ class SiteControllerTest {
         .satisfies(site -> {
           assertThat(site.id()).isNotNull();
           assertThat(site.name()).isEqualTo("Site With Locations");
-          assertThat(site.primaryContractorId()).isEqualTo(UUID.fromString("550e8400-e29b-41d4-a716-446655440000"));
+          assertThat(site.primaryContractorId()).isEqualTo(TEST_CONTRACTOR_ID);
           assertThat(site.locations())
               .hasSize(2)
               .extracting(SiteLocation::name)
@@ -120,9 +139,9 @@ class SiteControllerTest {
     var requestBody = """
         {
           "name": "Test Site",
-          "primaryContractorId": "550e8400-e29b-41d4-a716-446655440000"
+          "primaryContractorId": "%s"
         }
-        """;
+        """.formatted(TEST_CONTRACTOR_ID);
 
     var createResult = mockMvcTester
         .post()
@@ -157,9 +176,9 @@ class SiteControllerTest {
     var requestBody = """
         {
           "name": "Empty Site",
-          "primaryContractorId": "550e8400-e29b-41d4-a716-446655440000"
+          "primaryContractorId": "%s"
         }
-        """;
+        """.formatted(TEST_CONTRACTOR_ID);
 
     var createResult = mockMvcTester
         .post()
@@ -186,18 +205,18 @@ class SiteControllerTest {
 
   @Test
   void createLocation_addsNewLocationToSite() throws Exception {
-    var createSiteBody = """
+    var siteRequestBody = """
         {
           "name": "Site For Location Test",
-          "primaryContractorId": "550e8400-e29b-41d4-a716-446655440000"
+          "primaryContractorId": "%s"
         }
-        """;
+        """.formatted(TEST_CONTRACTOR_ID);
 
     var createSiteResult = mockMvcTester
         .post()
         .uri("/sites/creation")
         .contentType(MediaType.APPLICATION_JSON)
-        .content(createSiteBody)
+        .content(siteRequestBody)
         .exchange();
 
     var createdSite = jsonMapper.readValue(
@@ -236,21 +255,21 @@ class SiteControllerTest {
 
   @Test
   void deleteLocation_removesLocationFromSite() throws Exception {
-    var createSiteBody = """
+    var siteRequestBody = """
         {
           "name": "Site For Delete Test",
-          "primaryContractorId": "550e8400-e29b-41d4-a716-446655440000",
+          "primaryContractorId": "%s",
           "locations": [
             { "name": "Location To Delete" }
           ]
         }
-        """;
+        """.formatted(TEST_CONTRACTOR_ID);
 
     var createSiteResult = mockMvcTester
         .post()
         .uri("/sites/creation")
         .contentType(MediaType.APPLICATION_JSON)
-        .content(createSiteBody)
+        .content(siteRequestBody)
         .exchange();
 
     var createdSite = jsonMapper.readValue(
@@ -286,6 +305,43 @@ class SiteControllerTest {
         .hasStatus(404);
   }
 
+  @Test
+  void getAll_withPrimaryContractorId_filtersSites() throws Exception {
+    var requestBody = """
+        {
+          "name": "Contractor Site",
+          "primaryContractorId": "%s"
+        }
+        """.formatted(TEST_CONTRACTOR_ID);
+
+    mockMvcTester
+        .post()
+        .uri("/sites/creation")
+        .contentType(MediaType.APPLICATION_JSON)
+        .content(requestBody)
+        .exchange();
+
+    mockMvcTester
+        .get()
+        .uri("/sites?primaryContractorId={contractorId}", TEST_CONTRACTOR_ID)
+        .assertThat()
+        .hasStatusOk()
+        .bodyJson()
+        .extractingPath("$")
+        .asArray()
+        .hasSize(1);
+
+    mockMvcTester
+        .get()
+        .uri("/sites?primaryContractorId={contractorId}", UUID.randomUUID())
+        .assertThat()
+        .hasStatusOk()
+        .bodyJson()
+        .extractingPath("$")
+        .asArray()
+        .isEmpty();
+  }
+
   @TestConfiguration
   static class Config {
     @Bean
@@ -294,10 +350,21 @@ class SiteControllerTest {
     }
 
     @Bean
-    SiteService siteService(SiteDataAdapter siteDataAdapter) {
+    ContractorDataAdapter contractorDataAdapter() {
+      return ContractorDataAdapter.createNull();
+    }
+
+    @Bean
+    ContractorService contractorService(ContractorDataAdapter contractorDataAdapter) {
+      return new ContractorService(contractorDataAdapter, new ContractorMapper());
+    }
+
+    @Bean
+    SiteService siteService(SiteDataAdapter siteDataAdapter, ContractorService contractorService) {
       return new SiteService(
           siteDataAdapter,
-          new SiteMapper(new SiteLocationMapper())
+          new SiteMapper(new SiteLocationMapper()),
+          contractorService
       );
     }
   }

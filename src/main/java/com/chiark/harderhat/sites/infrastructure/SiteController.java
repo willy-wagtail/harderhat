@@ -6,6 +6,7 @@ import com.chiark.harderhat.sites.models.SiteLocation;
 import com.chiark.harderhat.sites.models.exceptions.SiteNotFoundException;
 import com.chiark.harderhat.sites.models.requests.CreateSiteLocationRequest;
 import com.chiark.harderhat.sites.models.requests.CreateSiteRequest;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,7 +24,10 @@ class SiteController {
   }
 
   @GetMapping("")
-  List<Site> getAll() {
+  List<Site> getAll(@RequestParam(required = false) @Nullable UUID primaryContractorId) {
+    if (primaryContractorId != null) {
+      return service.findByPrimaryContractorId(primaryContractorId);
+    }
     return service.getAll();
   }
 

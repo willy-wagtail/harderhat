@@ -2,6 +2,9 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+Use Spring Boot version 4.0.0 or above. There has been changes to Spring's module structure. Fetch their docs to confirm
+imports.
+
 ## Build Commands
 
 Use `mvn` or `./mvnw` (Maven wrapper - no Maven installation required).
@@ -18,7 +21,8 @@ mvn test -Dtest=ClassName#methodName  # Run single test method
 
 ## Architecture
 
-This is a **Spring Boot 4.0.1** application using **Java 25** and **Spring Modulith** for modular architecture. The project is a construction site safety observation system.
+This is a **Spring Boot 4.0.1** application using **Java 25** and **Spring Modulith** for modular architecture. The
+project is a construction site safety observation system.
 
 ### Module Structure
 
@@ -29,6 +33,7 @@ The codebase uses Spring Modulith with domain-driven modules:
 - **actions** - Action tracking (stub)
 
 Each module has:
+
 - Public API in the parent package (e.g., `observations/ObservationService.java`)
 - Domain types in `models/` subpackage (sealed interfaces, records, value objects)
 - Request DTOs in `models/requests/` subpackage
@@ -49,12 +54,16 @@ DRAFT → ALREADY_RESOLVED (when resolved=true at submission, skips triage)
 ```
 
 Key sealed types in `observations/models/` (public API):
-- `Observation` - Sealed interface with states: DraftObservation, PendingTriageObservation, ActionCreatedObservation, ClosedObservation, ResolvedObservation, CancelledObservation
-- `ObservationSubmissionResult` - Sealed interface for submission outcomes: PendingTriageObservation, ResolvedObservation
+
+- `Observation` - Sealed interface with states: DraftObservation, PendingTriageObservation, ActionCreatedObservation,
+  ClosedObservation, ResolvedObservation, CancelledObservation
+- `ObservationSubmissionResult` - Sealed interface for submission outcomes: PendingTriageObservation,
+  ResolvedObservation
 - `ObservationType` - Sealed interface: PositiveObservationType, NegativeObservationType
 - `RiskAssessment` - Severity × Likelihood scoring
 
 Infrastructure in `observations/infrastructure/`:
+
 - `ObservationController` - REST endpoints
 - `ObservationDataAdapter` - Infrastructure wrapper with Nullables pattern (see Testing section)
 - `ObservationRepository` - Spring Data JPA interface (used by adapter)
@@ -63,6 +72,7 @@ Infrastructure in `observations/infrastructure/`:
 ### Domain Model: Sites (DDD Aggregate Root)
 
 The sites module demonstrates the **DDD aggregate root pattern**:
+
 - `Site` is the aggregate root; `SiteLocation` is a child entity managed only through Site
 - Domain records have business methods that return new instances (immutability):
   ```java
@@ -77,6 +87,7 @@ The sites module demonstrates the **DDD aggregate root pattern**:
 ### REST API
 
 #### Observations (`/observations`)
+
 - `GET /observations` - List observations
 - `POST /observations/creation` - Create draft
 - `GET /observations/{id}` - Get observation
@@ -85,6 +96,7 @@ The sites module demonstrates the **DDD aggregate root pattern**:
 - `POST /observations/{id}/cancellation` - Cancel observation
 
 #### Sites (`/sites`)
+
 - `GET /sites` - List sites
 - `POST /sites/creation` - Create site (optionally with initial locations)
 - `GET /sites/{siteId}` - Get site
@@ -102,10 +114,12 @@ The sites module demonstrates the **DDD aggregate root pattern**:
 **Spring Data JPA** with **Liquibase** migrations (`src/main/resources/db/changelog/`).
 
 Profiles:
+
 - **local** (default): H2 in-memory (`jdbc:h2:mem:harderhat`), H2 Console at `/h2`
 - **local-docker**: PostgreSQL 18 + Grafana LGTM stack via Docker Compose
 
-The `local-docker` profile uses `compose.yaml` with Spring Boot's Docker Compose support - datasource and OTLP endpoints are auto-configured.
+The `local-docker` profile uses `compose.yaml` with Spring Boot's Docker Compose support - datasource and OTLP endpoints
+are auto-configured.
 
 ### Observability (local-docker profile)
 
@@ -133,78 +147,94 @@ Spring Boot auto-configures OpenTelemetry to export to the LGTM stack. Tracing s
 
 ### Nullables Pattern
 
-Infrastructure wrappers use the [Nullables pattern](https://www.jamesshore.com/v2/projects/nullables/testing-without-mocks) by James Shore for sociable testing without mocks.
+Infrastructure wrappers use
+the [Nullables pattern](https://www.jamesshore.com/v2/projects/nullables/testing-without-mocks) by James Shore for
+sociable testing without mocks.
 
 `ObservationDataAdapter` wraps database access with factory methods:
+
 - `create(jpaRepository)` - Production: delegates to Spring Data JPA
 - `createNull()` - Testing: in-memory storage (stubbed)
 - `createNull(initialData)` - Testing: pre-populated in-memory storage
 
 Structure (all in one file):
+
 ```java
 class ObservationDataAdapter {
-    static ObservationDataAdapter create(ObservationRepository jpa) { ... }
-    static ObservationDataAdapter createNull() { ... }
+  static ObservationDataAdapter create(ObservationRepository jpa) { ...}
 
-    // Business methods: findAll(), findById(), save(), clear()
+  static ObservationDataAdapter createNull() { ...}
 
-    private interface DataSource { ... }
-    private record RealDataSource(ObservationRepository jpa) implements DataSource { ... }
-    private record StubbedDataSource(Map<UUID, ObservationEntity> data) implements DataSource { ... }
+  // Business methods: findAll(), findById(), save(), clear()
+
+  private interface DataSource { ...
+  }
+
+  private record RealDataSource(ObservationRepository jpa) implements DataSource { ...
+  }
+
+  private record StubbedDataSource(Map<UUID, ObservationEntity> data) implements DataSource { ...
+  }
 }
 ```
 
 ### MockMvcTester with AssertJ
 
-Use `MockMvcTester` (Spring's AssertJ-style tester) with `@WebMvcTest` and a `@TestConfiguration` to wire the service with a nulled adapter. Inject the adapter and use `@BeforeEach` to clear data between tests:
+Use `MockMvcTester` (Spring's AssertJ-style tester) with `@WebMvcTest` and a `@TestConfiguration` to wire the service
+with a nulled adapter. Inject the adapter and use `@BeforeEach` to clear data between tests:
 
 ```java
+
 @WebMvcTest(SiteController.class)
 class SiteControllerTest {
-    @Autowired MockMvcTester mockMvcTester;
-    @Autowired JsonMapper jsonMapper;  // Jackson 3 (tools.jackson.databind.json.JsonMapper)
-    @Autowired SiteDataAdapter siteDataAdapter;
+  @Autowired
+  MockMvcTester mockMvcTester;
+  @Autowired
+  JsonMapper jsonMapper;  // Jackson 3 (tools.jackson.databind.json.JsonMapper)
+  @Autowired
+  SiteDataAdapter siteDataAdapter;
 
-    @BeforeEach
-    void setUp() {
-        siteDataAdapter.clear();  // Prevent test pollution
+  @BeforeEach
+  void setUp() {
+    siteDataAdapter.clear();  // Prevent test pollution
+  }
+
+  @Test
+  void create_returnsSite() {
+    var requestBody = """
+        {"name": "Main Site", "primaryContractorId": "550e8400-e29b-41d4-a716-446655440000"}
+        """;
+
+    mockMvcTester.post().uri("/sites/creation")
+        .contentType(MediaType.APPLICATION_JSON)
+        .content(requestBody)
+        .assertThat()
+        .hasStatusOk()
+        .bodyJson()
+        .convertTo(Site.class)
+        .satisfies(site -> {
+          assertThat(site.id()).isNotNull();
+          assertThat(site.name()).isEqualTo("Main Site");
+        });
+  }
+
+  @TestConfiguration
+  static class Config {
+    @Bean
+    SiteDataAdapter siteDataAdapter() {
+      return SiteDataAdapter.createNull();
     }
 
-    @Test
-    void create_returnsSite() {
-        var requestBody = """
-            {"name": "Main Site", "primaryContractorId": "550e8400-e29b-41d4-a716-446655440000"}
-            """;
-
-        mockMvcTester.post().uri("/sites/creation")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(requestBody)
-            .assertThat()
-            .hasStatusOk()
-            .bodyJson()
-            .convertTo(Site.class)
-            .satisfies(site -> {
-                assertThat(site.id()).isNotNull();
-                assertThat(site.name()).isEqualTo("Main Site");
-            });
+    @Bean
+    SiteService siteService(SiteDataAdapter siteDataAdapter) {
+      return new SiteService(siteDataAdapter, new SiteMapper(new SiteLocationMapper()));
     }
-
-    @TestConfiguration
-    static class Config {
-        @Bean
-        SiteDataAdapter siteDataAdapter() {
-            return SiteDataAdapter.createNull();
-        }
-
-        @Bean
-        SiteService siteService(SiteDataAdapter siteDataAdapter) {
-            return new SiteService(siteDataAdapter, new SiteMapper(new SiteLocationMapper()));
-        }
-    }
+  }
 }
 ```
 
 Key patterns:
+
 - `mockMvcTester.get().uri(...).assertThat()` / `mockMvcTester.post().uri(...).assertThat()` for requests
 - `.hasStatusOk().bodyJson().convertTo(Class)` for AssertJ-style assertions
 - `.exchange()` + `getResponse().getContentAsString()` to extract data for subsequent requests
@@ -226,6 +256,7 @@ This tests Controller + Service together with in-memory storage, avoiding mocks 
 ## CI/CD
 
 GitHub Actions workflow in `.github/workflows/ci.yml`:
+
 - Triggers on push to `main` and pull requests
 - Runs `mvn clean verify` (build + tests)
 - Uploads JAR artifact on successful main branch builds

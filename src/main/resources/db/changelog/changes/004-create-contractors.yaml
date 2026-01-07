@@ -1,0 +1,46 @@
+databaseChangeLog:
+  - changeSet:
+      id: 4
+      author: system
+      changes:
+        - createTable:
+            tableName: contractors
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+
+        - createTable:
+            tableName: contractor_persons
+            columns:
+              - column:
+                  name: contractor_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: person_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: contractor_persons
+            baseColumnNames: contractor_id
+            referencedTableName: contractors
+            referencedColumnNames: id
+            constraintName: fk_contractor_persons_contractor
+            onDelete: CASCADE
+
+        - addPrimaryKey:
+            tableName: contractor_persons
+            columnNames: contractor_id, person_id
+            constraintName: pk_contractor_persons

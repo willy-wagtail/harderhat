@@ -1,11 +1,13 @@
 package com.chiark.harderhat.sites;
 
+import com.chiark.harderhat.contractors.ContractorService;
 import com.chiark.harderhat.sites.infrastructure.SiteDataAdapter;
 import com.chiark.harderhat.sites.infrastructure.SiteEntity;
 import com.chiark.harderhat.sites.infrastructure.SiteLocationEntity;
 import com.chiark.harderhat.sites.infrastructure.SiteMapper;
 import com.chiark.harderhat.sites.models.Site;
 import com.chiark.harderhat.sites.models.SiteLocation;
+import com.chiark.harderhat.sites.models.exceptions.InvalidContractorException;
 import com.chiark.harderhat.sites.models.exceptions.SiteNotFoundException;
 import com.chiark.harderhat.sites.models.requests.CreateSiteLocationRequest;
 import com.chiark.harderhat.sites.models.requests.CreateSiteRequest;
@@ -20,10 +22,12 @@ public class SiteService {
 
   private final SiteDataAdapter siteAdapter;
   private final SiteMapper siteMapper;
+  private final ContractorService contractorService;
 
-  public SiteService(SiteDataAdapter siteAdapter, SiteMapper siteMapper) {
+  public SiteService(SiteDataAdapter siteAdapter, SiteMapper siteMapper, ContractorService contractorService) {
     this.siteAdapter = siteAdapter;
     this.siteMapper = siteMapper;
+    this.contractorService = contractorService;
   }
 
   public List<Site> getAll() {
@@ -41,6 +45,8 @@ public class SiteService {
   }
 
   public Site create(CreateSiteRequest request) {
+    requirePrimaryContractor(request.primaryContractorId());
+
     SiteEntity siteEntity = SiteEntity.builder()
         .name(request.name())
         .primaryContractorId(request.primaryContractorId())
@@ -55,11 +61,16 @@ public class SiteService {
 
         siteEntity.getLocations().add(siteLocationEntity);
       }
-
     }
 
     SiteEntity savedSiteEntity = siteAdapter.save(siteEntity);
     return siteMapper.toDomain(savedSiteEntity);
+  }
+
+  private void requirePrimaryContractor(UUID primaryContractorId) {
+    if (!contractorService.existsById(primaryContractorId)) {
+      throw new InvalidContractorException(primaryContractorId);
+    }
   }
 
   public List<SiteLocation> getLocationsBySiteId(UUID siteId) {
@@ -92,6 +103,13 @@ public class SiteService {
     Site site = siteMapper.toDomain(findSiteOrThrow(siteId));
     Site updatedSite = site.removeLocation(locationId);
     siteAdapter.save(siteMapper.toEntity(updatedSite));
+  }
+
+  public List<Site> findByPrimaryContractorId(UUID primaryContractorId) {
+    return siteAdapter.findByPrimaryContractorId(primaryContractorId)
+        .stream()
+        .map(siteMapper::toDomain)
+        .toList();
   }
 
   private SiteEntity findSiteOrThrow(UUID siteId) {

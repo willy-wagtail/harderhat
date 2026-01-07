@@ -39,6 +39,10 @@ public class SiteDataAdapter {
     dataSource.clear();
   }
 
+  public List<SiteEntity> findByPrimaryContractorId(UUID primaryContractorId) {
+    return dataSource.findByPrimaryContractorId(primaryContractorId);
+  }
+
   private interface DataSource {
     List<SiteEntity> findAll();
 
@@ -47,6 +51,8 @@ public class SiteDataAdapter {
     SiteEntity save(SiteEntity entity);
 
     void clear();
+
+    List<SiteEntity> findByPrimaryContractorId(UUID primaryContractorId);
   }
 
   private record RealDataSource(SiteRepository jpaRepository) implements DataSource {
@@ -69,6 +75,11 @@ public class SiteDataAdapter {
     @Override
     public void clear() {
       jpaRepository.deleteAll();
+    }
+
+    @Override
+    public List<SiteEntity> findByPrimaryContractorId(UUID primaryContractorId) {
+      return jpaRepository.findByPrimaryContractorId(primaryContractorId);
     }
   }
 
@@ -111,6 +122,13 @@ public class SiteDataAdapter {
     @Override
     public void clear() {
       data.clear();
+    }
+
+    @Override
+    public List<SiteEntity> findByPrimaryContractorId(UUID primaryContractorId) {
+      return data.values().stream()
+          .filter(site -> primaryContractorId.equals(site.getPrimaryContractorId()))
+          .toList();
     }
   }
 }
